@@ -50,6 +50,30 @@
                        class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('verifikator.dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-stamp text-lg"></i> Dashboard
                     </a>
+
+                    {{-- LOGIC PHP: Hitung jumlah pinjaman pending langsung di sini --}}
+@php
+    $pendingCount = \App\Models\Pinjaman::where('status', 'pending')->count();
+@endphp
+
+<a href="{{ route('verifikator.pinjaman.verifikasi') }}" 
+   class="group flex items-center justify-between px-3 py-3 text-sm font-medium rounded-lg transition-all 
+   {{ request()->routeIs('verifikator.pinjaman.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+    
+    {{-- Bagian Kiri (Icon + Teks) --}}
+    <div class="flex items-center gap-3">
+        <i class="ph ph-list-checks text-lg"></i>
+        <span>Verifikasi Pinjaman</span>
+    </div>
+
+    {{-- Bagian Kanan (Badge Notifikasi) --}}
+    @if($pendingCount > 0)
+        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-sm group-hover:bg-red-700 group-hover:scale-110 transition-transform">
+            {{ $pendingCount }}
+        </span>
+    @endif
+</a>
+
                     <a href="{{ route('verifikator.simpanan.create') }}" 
                        class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('verifikator.simpanan.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-money text-lg"></i> Input Simpanan

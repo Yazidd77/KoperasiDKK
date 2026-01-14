@@ -45,7 +45,7 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
     
     Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
 
-    Route::get('/users', [AdminController::class, 'users'])->name('users.index');           
+    Route::get('/users', [AdminController::class, 'users'])->name('users.index');          
     Route::get('/users/create', [AdminController::class, 'createUser'])->name('users.create'); 
     Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');      
     
@@ -56,11 +56,25 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
 
 });
 
+// --- BAGIAN VERIFIKATOR (DIPERBARUI) ---
 Route::middleware(['auth', 'is_verifikator'])->prefix('verifikator')->name('verifikator.')->group(function () {
     
     Route::get('/dashboard', [VerifikatorController::class, 'index'])->name('dashboard');
 
+    // Route Simpanan
     Route::get('/simpanan/create', [VerifikatorController::class, 'createSimpanan'])->name('simpanan.create');
     Route::post('/simpanan', [VerifikatorController::class, 'storeSimpanan'])->name('simpanan.store');
+
+    // Route Approval Pinjaman (BARU DITAMBAHKAN)
+    // Menggunakan patch karena kita mengupdate status data yang sudah ada
+    Route::patch('/pinjaman/{id}/approve', [VerifikatorController::class, 'approve'])->name('pinjaman.approve');
+    Route::patch('/pinjaman/{id}/reject', [VerifikatorController::class, 'reject'])->name('pinjaman.reject');
+
+    // HALAMAN KHUSUS VERIFIKASI (BARU)
+    Route::get('/verifikasi-pinjaman', [VerifikatorController::class, 'verifikasiIndex'])->name('pinjaman.verifikasi');
+    
+    // Route aksi approve/reject (yang kemarin sudah dibuat)
+    Route::patch('/pinjaman/{id}/approve', [VerifikatorController::class, 'approve'])->name('pinjaman.approve');
+    Route::patch('/pinjaman/{id}/reject', [VerifikatorController::class, 'reject'])->name('pinjaman.reject');
 
 });

@@ -1,7 +1,20 @@
 <x-app-layout title="Dashboard Bendahara">
 
+    {{-- 1. ALERT NOTIFIKASI SUKSES --}}
+    @if(session('success'))
+        <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl relative shadow-sm" role="alert">
+            <div class="flex items-center gap-2">
+                <i class="ph-fill ph-check-circle text-xl"></i>
+                <strong class="font-bold">Berhasil!</strong>
+                <span class="block sm:inline">{{ session('success') }}</span>
+            </div>
+        </div>
+    @endif
+
+    {{-- 2. KARTU STATISTIK ( MONITORING ) --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         
+        {{-- Total Aset --}}
         <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex items-center gap-4">
             <div class="h-12 w-12 rounded-xl bg-green-50 flex items-center justify-center text-green-600">
                 <i class="ph-fill ph-money text-2xl"></i>
@@ -12,6 +25,7 @@
             </div>
         </div>
 
+        {{-- Menunggu Verifikasi --}}
         <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex items-center gap-4">
             <div class="h-12 w-12 rounded-xl bg-orange-50 flex items-center justify-center text-orange-600">
                 <i class="ph-fill ph-clock-countdown text-2xl"></i>
@@ -22,6 +36,7 @@
             </div>
         </div>
 
+        {{-- Anggota Aktif --}}
         <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex items-center gap-4">
             <div class="h-12 w-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
                 <i class="ph-fill ph-users-three text-2xl"></i>
@@ -33,39 +48,13 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-        
-        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-                <h3 class="font-bold text-gray-800">Manajemen Simpanan</h3>
-                <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded font-bold">Dana Masuk</span>
-            </div>
-            <div class="p-6">
-                <p class="text-sm text-gray-500 mb-6">Input setoran tunai atau potongan gaji bulanan anggota di sini.</p>
-                <a href="{{ route('verifikator.simpanan.create') }}" class="block w-full text-center py-3 rounded-xl border-2 border-dashed border-gray-300 text-gray-600 font-bold hover:border-green-500 hover:text-green-600 hover:bg-green-50 transition-all">
-                    + Input Simpanan Baru
-                </a>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-                <h3 class="font-bold text-gray-800">Verifikasi Pinjaman</h3>
-                <span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded font-bold">Dana Keluar</span>
-            </div>
-            <div class="p-6">
-                <p class="text-sm text-gray-500 mb-6">Cek kelayakan pengajuan pinjaman dan cairkan dana.</p>
-                <button disabled class="w-full py-3 rounded-xl border-2 border-dashed border-gray-300 text-gray-400 font-bold hover:border-red-500 hover:text-red-600 transition-all cursor-not-allowed">
-                    Lihat Daftar Pengajuan (Coming Soon)
-                </button>
-            </div>
-        </div>
-
-    </div>
-
+    {{-- 3. RIWAYAT TRANSAKSI TERAKHIR (TABEL) --}}
     <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
         <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-            <h3 class="font-bold text-gray-900">Riwayat Transaksi Terakhir</h3>
+            <h3 class="font-bold text-gray-900 flex items-center gap-2">
+                <i class="ph-fill ph-clock-counter-clockwise text-gray-500"></i>
+                Riwayat Transaksi Terakhir
+            </h3>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
@@ -83,8 +72,8 @@
                     <tr class="hover:bg-gray-50 transition-colors">
                         <td class="px-6 py-3 font-medium">{{ $simpanan->tanggal_bayar->format('d M Y') }}</td>
                         <td class="px-6 py-3">
-                            <div class="font-bold text-gray-900">{{ $simpanan->user->profile->nama_lengkap }}</div>
-                            <div class="text-xs text-gray-500">{{ $simpanan->user->profile->nik }}</div>
+                            <div class="font-bold text-gray-900">{{ $simpanan->user->profile?->nama_lengkap ?? 'User Tanpa Nama' }}</div>
+                            <div class="text-xs text-gray-500">{{ $simpanan->user->profile?->nik ?? '-' }}</div>
                         </td>
                         <td class="px-6 py-3">
                             <span class="capitalize px-2 py-1 rounded-md text-xs font-bold 
