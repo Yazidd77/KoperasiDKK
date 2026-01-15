@@ -25,14 +25,18 @@ class AuthController extends Controller
 
             $role = Auth::user()->role;
 
+            // --- PERBAIKAN: HAPUS 'intended()' ---
+            // Kita paksa redirect langsung ke rute tujuannya (Redirect Mutlak)
+            
             if ($role === 'admin') {
-                return redirect()->intended(route('admin.dashboard'));
+                return redirect()->route('admin.dashboard');
             } 
             elseif ($role === 'verifikator') {
-                return redirect()->intended(route('verifikator.dashboard'));
+                return redirect()->route('verifikator.dashboard');
             }
 
-            return redirect()->intended(route('dashboard'));
+            // Default untuk Anggota
+            return redirect()->route('dashboard');
         }
 
         return back()->withErrors([

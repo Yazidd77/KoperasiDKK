@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Models\Simpanan;
-use App\Models\Pinjaman; // Pastikan Model Pinjaman di-import
+use App\Models\Pinjaman;
 
 class VerifikatorController extends Controller
 {
-    // Halaman Dashboard Verifikator
+    // --- HALAMAN DASHBOARD ---
     public function index()
     {
         // 1. Statistik
@@ -18,14 +19,13 @@ class VerifikatorController extends Controller
 
         // 2. Ambil Daftar Pengajuan Pinjaman (Status Menunggu)
         $pengajuanPinjaman = Pinjaman::where('status', 'pending')
-                            ->with('user.profile') // Eager loading relasi
+                            ->with('user.profile')
                             ->latest()
                             ->get();
         
-        // 3. Hitung jumlah pengajuan (untuk badge/angka di card)
         $pendingLoan  = $pengajuanPinjaman->count();
 
-        // 4. Riwayat Simpanan Terakhir
+        // 3. Riwayat Simpanan Terakhir
         $recentSimpanan = Simpanan::with('user.profile')->latest()->take(5)->get();
 
         return view('verifikator.dashboard', compact(
@@ -33,11 +33,11 @@ class VerifikatorController extends Controller
             'totalAset', 
             'pendingLoan', 
             'recentSimpanan',
-            'pengajuanPinjaman' // Kirim data pengajuan ke view
+            'pengajuanPinjaman'
         ));
     }
 
-    // --- FITUR 1: INPUT SIMPANAN MANUAL ---
+    // --- FITUR SIMPANAN ---
 
     public function createSimpanan()
     {
@@ -73,49 +73,46 @@ class VerifikatorController extends Controller
         return redirect()->route('verifikator.dashboard')->with('success', 'Simpanan berhasil dicatat!');
     }
 
-    // --- FITUR 2: APPROVAL PINJAMAN (BARU) ---
+    // --- FITUR VERIFIKASI PINJAMAN ---
 
-    // Fungsi untuk Menyetujui Pinjaman
-    public function approve($id)
-    {
-       $pinjaman = Pinjaman::findOrFail($id);
-        
-        // Update Status dan Tanggal
-        $pinjaman->status = 'approved';
-        $pinjaman->tanggal_disetujui = now(); // Catat tanggal hari ini
-        $pinjaman->save();
-
-        return back()->with('success', 'Pinjaman disetujui pada ' . now()->format('d M Y'));
-    }
-
-    // Fungsi untuk Menolak Pinjaman
-    public function reject(Request $request, $id)
-    {
-        // Validasi input
-    $request->validate([
-        'alasan_penolakan' => 'required|string|max:255',
-    ]);
-
-    $pinjaman = Pinjaman::findOrFail($id);
-    $pinjaman->status = 'rejected';
-    
-    // Ambil alasan dari $request
-    $pinjaman->alasan_penolakan = $request->alasan_penolakan; 
-    
-    $pinjaman->save();
-
-    return back()->with('success', 'Pinjaman telah ditolak.');
-    }
-
-    // Method baru untuk halaman Full List Verifikasi
+    // 1. Halaman List Verifikasi (Tabel Besar)
     public function verifikasiIndex()
     {
         $pengajuanPinjaman = Pinjaman::where('status', 'pending')
-                            // TAMBAHKAN 'user.simpanan' DI SINI
-                            ->with(['user.profile', 'user.simpanan']) 
+                            ->with(['user.profile', 'user.simpanan']) // Load simpanan untuk dihitung totalnya
                             ->orderBy('created_at', 'asc')
                             ->get();
 
         return view('verifikator.pinjaman.verifikasi', compact('pengajuanPinjaman'));
+    }
+
+    // 2. Aksi Terima (Approve)
+    public function approve($id)
+    {
+       $pinjaman = Pinjaman::findOrFail($id);
+       
+       $pinjaman->status = 'approved';
+       $pinjaman->tanggal_disetujui = now();
+       $pinjaman->save();
+
+       return back()->with('success', 'Pinjaman disetujui pada ' . now()->format('d M Y'));
+    }
+
+    // 3. Aksi Tolak (Reject)
+    public function reject(Request $request, $id)
+    {
+        $request->validate([
+            'alasan_penolakan' => 'required|string|max:255',
+        ]);
+
+        $pinjaman = Pinjaman::findOrFail($id);
+        $pinjaman->status = 'rejected';
+        
+        // Simpan alasan
+        $pinjaman->alasan_penolakan = $request->alasan_penolakan; 
+        
+        $pinjaman->save();
+
+        return back()->with('success', 'Pinjaman telah ditolak.');
     }
 }

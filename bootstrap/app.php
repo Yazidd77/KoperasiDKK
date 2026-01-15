@@ -11,11 +11,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        
+        // 1. Alias Middleware (Kodingan asli kamu)
         $middleware->alias([
             'is_admin' => \App\Http\Middleware\IsAdmin::class,
             'is_verifikator' => \App\Http\Middleware\IsVerifikator::class,
             'check.profile' => \App\Http\Middleware\EnsureProfileFilled::class,
         ]);
+
+        // 2. TAMBAHAN BARU: Anti-Back History
+        // Perintah ini memasukkan middleware PreventBackHistory ke dalam grup 'web'.
+        // Artinya: Semua halaman website akan dilarang disimpan di cache browser.
+        $middleware->appendToGroup('web', \App\Http\Middleware\PreventBackHistory::class);
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

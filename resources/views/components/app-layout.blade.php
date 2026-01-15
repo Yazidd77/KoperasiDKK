@@ -36,6 +36,7 @@
                 <p class="px-2 text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 mt-2">Menu Utama</p>
 
                 @if(Auth::user()->role == 'admin')
+                    {{-- MENU ADMIN (Tidak Ada Perubahan) --}}
                     <a href="{{ route('admin.dashboard') }}"
                        class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('admin.dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-chart-pie-slice text-lg"></i> Dashboard Admin
@@ -46,66 +47,83 @@
                     </a>
 
                 @elseif(Auth::user()->role == 'verifikator')
-                    <a href="{{ route('verifikator.dashboard') }}"
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('verifikator.dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-                        <i class="ph ph-stamp text-lg"></i> Dashboard
+                    
+                    {{-- LOGIC KUNCI MENU: Cek apakah setup sudah selesai --}}
+                    @php
+                        $isLocked = !Auth::user()->is_setup_completed;
+                        
+                        // Script JS kecil untuk menampilkan alert saat diklik
+                        $lockAlert = "alert('harap isi data diri terlebih dahulu.'); return false;";
+                    @endphp
+
+                    {{-- 1. DASHBOARD --}}
+                    <a href="{{ $isLocked ? '#' : route('verifikator.dashboard') }}"
+                       onclick="{{ $isLocked ? $lockAlert : '' }}"
+                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors 
+                       {{ $isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900') }}">
+                        <i class="ph ph-stamp text-lg {{ $isLocked ? 'text-gray-400' : '' }}"></i> 
+                        <span>Dashboard</span>
+                        @if($isLocked) <i class="ph-fill ph-lock-key ml-auto text-xs"></i> @endif
                     </a>
 
-                    {{-- LOGIC PHP: Hitung jumlah pinjaman pending langsung di sini --}}
-@php
-    $pendingCount = \App\Models\Pinjaman::where('status', 'pending')->count();
-@endphp
+                    {{-- 2. VERIFIKASI PINJAMAN --}}
+                    @php $pendingCount = \App\Models\Pinjaman::where('status', 'pending')->count(); @endphp
+                    
+                    <a href="{{ $isLocked ? '#' : route('verifikator.pinjaman.verifikasi') }}" 
+                       onclick="{{ $isLocked ? $lockAlert : '' }}"
+                       class="group flex items-center justify-between px-3 py-3 text-sm font-medium rounded-lg transition-all 
+                       {{ $isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.pinjaman.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900') }}">
+                        
+                        <div class="flex items-center gap-3">
+                            <i class="ph ph-list-checks text-lg {{ $isLocked ? 'text-gray-400' : '' }}"></i>
+                            <span>Verifikasi Pinjaman</span>
+                        </div>
+                        
+                        @if($isLocked)
+                            <i class="ph-fill ph-lock-key text-xs"></i>
+                        @elseif($pendingCount > 0)
+                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-sm group-hover:bg-red-700 group-hover:scale-110 transition-transform">
+                                {{ $pendingCount }}
+                            </span>
+                        @endif
+                    </a>
 
-<a href="{{ route('verifikator.pinjaman.verifikasi') }}" 
-   class="group flex items-center justify-between px-3 py-3 text-sm font-medium rounded-lg transition-all 
-   {{ request()->routeIs('verifikator.pinjaman.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-    
-    {{-- Bagian Kiri (Icon + Teks) --}}
-    <div class="flex items-center gap-3">
-        <i class="ph ph-list-checks text-lg"></i>
-        <span>Verifikasi Pinjaman</span>
-    </div>
-
-    {{-- Bagian Kanan (Badge Notifikasi) --}}
-    @if($pendingCount > 0)
-        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-sm group-hover:bg-red-700 group-hover:scale-110 transition-transform">
-            {{ $pendingCount }}
-        </span>
-    @endif
-</a>
-
-                    <a href="{{ route('verifikator.simpanan.create') }}" 
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('verifikator.simpanan.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
-                        <i class="ph ph-money text-lg"></i> Input Simpanan
+                    {{-- 3. INPUT SIMPANAN --}}
+                    <a href="{{ $isLocked ? '#' : route('verifikator.simpanan.create') }}" 
+                       onclick="{{ $isLocked ? $lockAlert : '' }}"
+                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors 
+                       {{ $isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.simpanan.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900') }}">
+                        <i class="ph ph-money text-lg {{ $isLocked ? 'text-gray-400' : '' }}"></i> 
+                        <span>Input Simpanan</span>
+                        @if($isLocked) <i class="ph-fill ph-lock-key ml-auto text-xs"></i> @endif
                     </a>
 
                 @else
-                    <a href="{{ route('dashboard') }}"
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                    {{-- MENU ANGGOTA BIASA (Tidak Ada Perubahan) --}}
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-squares-four text-lg"></i> Dashboard
                     </a>
-                    <a href="{{ route('simpanan.index') }}" 
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('simpanan.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                    <a href="{{ route('simpanan.index') }}" class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('simpanan.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-piggy-bank text-lg"></i> Simpanan
                     </a>
-                    <a href="{{ route('pinjaman.index') }}" 
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('pinjaman.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                    <a href="{{ route('pinjaman.index') }}" class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('pinjaman.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-hand-coins text-lg"></i> Pinjaman
                     </a>
-                    <a href="{{ route('settings.edit') }}" 
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('settings.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                    <a href="{{ route('settings.edit') }}" class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('settings.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-gear text-lg"></i> Pengaturan
                     </a>
                 @endif
             </div>
 
+            {{-- TOMBOL LOGOUT (Sudah diperbaiki sebelumnya) --}}
             <div class="pt-4 border-t border-gray-100 mt-auto">
-                <form action="{{ route('logout') }}" method="POST">
+                <form method="POST" action="{{ route('logout') }}" id="logout_form" style="display: none;">
                     @csrf
-                    <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl shadow-sm text-sm font-bold text-white bg-red-700 hover:bg-red-800 transition-transform active:scale-[0.98]">
-                        <i class="ph-bold ph-sign-out text-lg"></i> KELUAR
-                    </button>
                 </form>
+                <a href="#" onclick="event.preventDefault(); document.getElementById('logout_form').submit();" 
+                   class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl shadow-sm text-sm font-bold text-white bg-red-700 hover:bg-red-800 transition-transform active:scale-[0.98]">
+                    <i class="ph-bold ph-sign-out text-lg"></i> KELUAR
+                </a>
             </div>
         </nav>
     </aside>
@@ -113,6 +131,7 @@
     <div x-cloak x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-gray-900/50 z-40 lg:hidden"></div>
 
     <div class="lg:pl-64 flex flex-col min-h-screen">
+        
         <header class="h-16 bg-red-700 sticky top-0 z-30 shadow-sm shadow-black/10">
             <div class="h-full px-4 lg:px-8">
                 <div class="h-full max-w-6xl mx-auto flex items-center justify-between">
@@ -144,26 +163,32 @@
         <main id="main-content" class="flex-1 bg-gray-50">
             <div class="p-4 lg:p-8">
                 <div class="max-w-6xl mx-auto">
+                    
+                    {{-- 1. Alert Sukses --}}
                     @if(session('success'))
-                        <div x-data="{ show: true }" 
-                             x-init="setTimeout(() => show = false, 3000)" 
-                             x-show="show"
-                             x-transition.duration.500ms
-                             class="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 text-green-700 flex items-center gap-3">
+                        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.duration.500ms
+                             class="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 text-green-700 flex items-center gap-3 shadow-sm">
                             <i class="ph-fill ph-check-circle text-xl"></i>
                             <span class="font-bold">{{ session('success') }}</span>
                         </div>
                     @endif
 
+                    {{-- 2. Alert Error (PENTING: Buat pesan dari Middleware Satpam) --}}
+                    @if(session('error'))
+                        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.duration.500ms
+                             class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-3 shadow-sm">
+                            <i class="ph-fill ph-x-circle text-xl"></i>
+                            <span class="font-bold">{{ session('error') }}</span>
+                        </div>
+                    @endif
+
+                    {{-- 3. Alert Validasi Form --}}
                     @if($errors->any())
-                        <div x-data="{ show: true }" 
-                             x-init="setTimeout(() => show = false, 3000)" 
-                             x-show="show"
-                             x-transition.duration.500ms
-                             class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
+                        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.duration.500ms
+                             class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 shadow-sm">
                             <div class="flex items-center gap-3 mb-2">
                                 <i class="ph-fill ph-warning-circle text-xl"></i>
-                                <span class="font-bold">Terjadi Kesalahan:</span>
+                                <span class="font-bold">Periksa Kembali Inputan Anda:</span>
                             </div>
                             <ul class="list-disc list-inside text-sm ml-2">
                                 @foreach ($errors->all() as $error)
@@ -173,6 +198,7 @@
                         </div>
                     @endif
 
+                    {{-- Slot Konten Utama --}}
                     {{ $slot }}
                 </div>
             </div>
