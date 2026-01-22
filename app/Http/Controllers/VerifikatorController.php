@@ -115,4 +115,59 @@ class VerifikatorController extends Controller
 
         return back()->with('success', 'Pinjaman telah ditolak.');
     }
+
+    // --- FITUR PENGATURAN PROFIL (BARU) ---
+    // Ini adalah kode tambahan untuk fitur Settings Bendahara
+
+    public function settings()
+    {
+        // Ambil data user yang sedang login
+        $user = Auth::user();
+        
+        // Tampilkan view settings khusus verifikator
+        return view('verifikator.settings', compact('user'));
+    }
+
+    public function updateSettings(Request $request)
+    {
+       $user = Auth::user();
+
+        // 1. Validasi
+        $request->validate([
+            'no_hp'  => 'required|numeric',
+            'alamat' => 'required|string|max:255',
+            'foto'   => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+
+        $dataUpdate = [
+            'no_hp'  => $request->no_hp,
+            'alamat' => $request->alamat,
+        ];
+
+        // 2. Cek Upload Foto
+        if ($request->hasFile('foto')) {
+            
+            // Hapus foto lama (Wajib pakai disk 'public' agar ketemu)
+            if ($user->profile->foto) {
+                // Cek apakah file ada di disk public
+                if (\Illuminate\Support\Facades\Storage::disk('public')->exists('fotos/' . $user->profile->foto)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete('fotos/' . $user->profile->foto);
+                }
+            }
+
+            // Simpan foto baru
+            $filename = time() . '_' . $request->file('foto')->getClientOriginalName();
+            
+            // --- PERBAIKAN DI SINI ---
+            // Kita paksa simpan ke disk 'public' agar masuk ke storage/app/public/fotos
+            // Format: storeAs(nama_folder, nama_file, nama_disk)
+            $request->file('foto')->storeAs('fotos', $filename, 'public');
+
+            $dataUpdate['foto'] = $filename;
+        }
+
+        $user->profile->update($dataUpdate);
+
+        return redirect()->back()->with('success', 'Profil dan Foto berhasil diperbarui!');
+    }
 }

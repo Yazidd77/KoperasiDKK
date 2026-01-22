@@ -1,96 +1,126 @@
-<x-app-layout title="Pengaturan Akun">
+<x-app-layout title="Pengaturan Profil">
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            
+            {{-- FORM WRAPPER --}}
+            <form action="{{ route('settings.update') }}" method="POST" enctype="multipart/form-data" class="flex flex-col md:flex-row gap-8">
+                @csrf
+                @method('PUT')
 
-    @if (session('success'))
-        <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 3000)"
-             class="mb-6 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl flex items-center gap-3 shadow-sm">
-            <i class="ph-fill ph-check-circle text-xl"></i>
-            <p class="text-sm font-bold">{{ session('success') }}</p>
-        </div>
-    @endif
+                {{-- BAGIAN KIRI: KARTU FOTO --}}
+                <div class="w-full md:w-1/3">
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-2xl p-6 text-center border border-gray-100 relative">
+                        
+                        {{-- Klik foto untuk ganti --}}
+                        <div class="mb-6 relative group cursor-pointer w-40 h-40 mx-auto" onclick="document.getElementById('fileInput').click()">
+                            
+                            @if(Auth::user()->profile->foto)
+                                <img id="previewImage" src="{{ asset('storage/fotos/' . Auth::user()->profile->foto) }}" 
+                                     class="w-40 h-40 rounded-full object-cover border-4 border-white shadow-xl group-hover:opacity-75 transition-opacity">
+                            @else
+                                <div id="initialAvatar" class="w-40 h-40 bg-blue-100 rounded-full flex items-center justify-center text-5xl font-bold text-blue-600 border-4 border-white shadow-xl group-hover:opacity-75 transition-opacity">
+                                    {{ substr(Auth::user()->profile->nama_lengkap ?? Auth::user()->email, 0, 1) }}
+                                </div>
+                                <img id="previewImage" class="hidden w-40 h-40 rounded-full object-cover border-4 border-white shadow-xl">
+                            @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {{-- BAGIAN KIRI TETAP SAMA (Tidak ada form input) --}}
-        <div class="lg:col-span-1">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden relative">
-                <div class="h-24 bg-red-700"></div>
-                <div class="px-6 pb-6 text-center">
-                    <div class="relative -mt-12 mb-4 inline-flex">
-                        <div class="h-24 w-24 rounded-full bg-white p-1 shadow-md">
-                            <div class="h-full w-full rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-3xl font-bold border border-gray-200">
-                                {{ substr($profile->nama_lengkap, 0, 1) }}
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div class="bg-black/50 p-2 rounded-full text-white">
+                                    <i class="ph-bold ph-camera text-2xl"></i>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-900">{{ $profile->nama_lengkap }}</h3>
-                    <p class="text-sm text-gray-500 mb-4">{{ $profile->unit_kerja }}</p>
-                    <div class="border-t border-gray-100 pt-4 text-left space-y-3">
-                        <div class="flex justify-between text-sm">
-                            <span class="text-gray-500">NIK</span>
-                            <span class="font-medium text-gray-900">{{ $profile->nik }}</span>
-                        </div>
-                        <div class="flex justify-between text-sm">
-                            <span class="text-gray-500">Email</span>
-                            <span class="font-medium text-gray-900">{{ $user->email }}</span>
-                        </div>
-                        <div class="flex justify-between text-sm">
-                            <span class="text-gray-500">Status</span>
-                            <span class="px-2 py-0.5 rounded text-xs font-bold bg-green-100 text-green-700 uppercase">Aktif</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
-        {{-- KOLOM KANAN (INPUT WA & ALAMAT) --}}
-        <div class="lg:col-span-2">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                <div class="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-                    <div class="h-8 w-8 bg-red-50 rounded-lg flex items-center justify-center text-red-700">
-                        <i class="ph-bold ph-pencil-simple"></i>
-                    </div>
-                    <h3 class="font-bold text-gray-900">Edit Biodata</h3>
-                </div>
+                        <input type="file" id="fileInput" name="foto" class="hidden" accept="image/*" onchange="previewFile()">
 
-                <form action="{{ route('settings.update') }}" method="POST" class="p-6 md:p-8 space-y-6">
-                    @csrf
-                    @method('PUT')
-
-                    {{-- Input HP --}}
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-2">Nomor HP (WhatsApp)</label>
-                        <div class="relative">
-                            {{-- PERBAIKAN POSISI IKON WA --}}
-                            <i class="ph-bold ph-whatsapp-logo absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-lg pointer-events-none"></i>
-                            
-                            <input type="text" name="no_hp" value="{{ old('no_hp', $profile->no_hp) }}" required 
-                                   class="w-full rounded-xl border-gray-300 py-3 pl-12 pr-4 text-gray-900 font-medium shadow-sm focus:border-red-600 focus:ring-red-600 placeholder:text-gray-400 transition-all">
-                        </div>
-                    </div>
-
-                    {{-- Input Alamat --}}
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-2">Alamat Domisili</label>
-                        <div class="relative">
-                            {{-- PERBAIKAN POSISI IKON MAP --}}
-                            {{-- Karena textarea tinggi, ikon map kita taruh agak ke atas (top-3.5) tapi sejajar --}}
-                            <i class="ph-bold ph-map-pin absolute left-4 top-3.5 text-gray-500 text-lg pointer-events-none"></i>
-                            
-                            <textarea name="alamat" rows="3" required 
-                                      class="w-full rounded-xl border-gray-300 py-3 pl-12 pr-4 text-gray-900 font-medium shadow-sm focus:border-red-600 focus:ring-red-600 placeholder:text-gray-400 transition-all">{{ old('alamat', $profile->alamat) }}</textarea>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 flex justify-end border-t border-gray-100">
-                        <button type="submit" class="bg-red-700 hover:bg-red-800 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-red-700/20 transition-all transform active:scale-[0.98] flex items-center gap-2">
-                            <i class="ph-bold ph-floppy-disk"></i>
-                            SIMPAN
+                        <button type="button" onclick="document.getElementById('fileInput').click()" 
+                                class="text-sm text-blue-600 font-bold hover:underline mb-4">
+                            Ubah Foto Profil
                         </button>
+                        
+                        <h2 class="text-xl font-extrabold text-gray-900">{{ Auth::user()->profile->nama_lengkap }}</h2>
+                        <p class="text-sm text-gray-500 font-medium mb-6 uppercase tracking-wider">Anggota Koperasi</p>
                     </div>
+                </div>
 
-                </form>
-            </div>
+                {{-- BAGIAN KANAN: FORM DATA DIRI --}}
+                <div class="w-full md:w-2/3">
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-2xl p-8 border border-gray-100 h-full">
+                        <div class="flex items-center mb-8 pb-4 border-b border-gray-100">
+                            <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 mr-4">
+                                <i class="ph-bold ph-user-gear text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-900">Edit Data Anggota</h3>
+                                <p class="text-sm text-gray-500">Perbarui data diri Anda.</p>
+                            </div>
+                        </div>
+
+                        @if (session('success'))
+                            <div class="mb-6 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl flex items-center gap-3">
+                                <i class="ph-fill ph-check-circle text-xl"></i>
+                                <span class="font-medium text-sm">{{ session('success') }}</span>
+                            </div>
+                        @endif
+
+                        <div class="space-y-6">
+                            {{-- Nama Lengkap (Khusus Anggota biasanya boleh ganti nama) --}}
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Nama Lengkap</label>
+                                <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', Auth::user()->profile->nama_lengkap) }}" 
+                                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-gray-800" required>
+                            </div>
+
+                            {{-- No HP --}}
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Nomor HP (WhatsApp)</label>
+                                <div class="relative">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <i class="ph-fill ph-whatsapp-logo text-green-500 text-lg"></i>
+                                    </div>
+                                    <input type="number" name="no_hp" value="{{ old('no_hp', Auth::user()->profile->no_hp) }}" 
+                                        class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-gray-800" required>
+                                </div>
+                            </div>
+
+                            {{-- Alamat --}}
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Alamat</label>
+                                <textarea name="alamat" rows="3" 
+                                    class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-gray-800 resize-none" required>{{ old('alamat', Auth::user()->profile->alamat) }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 flex justify-end">
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-blue-200 transition-all flex items-center gap-2">
+                                <i class="ph-bold ph-floppy-disk"></i>
+                                SIMPAN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
         </div>
     </div>
 
+    {{-- SCRIPT PREVIEW --}}
+    <script>
+        function previewFile() {
+            const preview = document.getElementById('previewImage');
+            const initial = document.getElementById('initialAvatar');
+            const file = document.getElementById('fileInput').files[0];
+            const reader = new FileReader();
+
+            reader.onloadend = function () {
+                preview.src = reader.result;
+                preview.classList.remove('hidden');
+                if(initial) initial.classList.add('hidden');
+            }
+
+            if (file) {
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
 </x-app-layout>

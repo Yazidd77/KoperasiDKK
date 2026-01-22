@@ -97,6 +97,11 @@ Route::middleware(['auth', 'is_verifikator'])->prefix('verifikator')->name('veri
         
         Route::get('/dashboard', [VerifikatorController::class, 'index'])->name('dashboard');
 
+        // --- TAMBAHAN BARU: Route Pengaturan Profil ---
+        Route::get('/settings', [VerifikatorController::class, 'settings'])->name('settings.edit');
+        Route::put('/settings', [VerifikatorController::class, 'updateSettings'])->name('settings.update');
+        // ----------------------------------------------
+
         // Input Simpanan
         Route::get('/simpanan/create', [VerifikatorController::class, 'createSimpanan'])->name('simpanan.create');
         Route::post('/simpanan', [VerifikatorController::class, 'storeSimpanan'])->name('simpanan.store');

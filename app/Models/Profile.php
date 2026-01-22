@@ -9,7 +9,17 @@ class Profile extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    // KITA GANTI $guarded JADI $fillable AGAR LEBIH AMAN DAN JELAS
+    // protected $guarded = ['id']; 
+
+    protected $fillable = [
+        'user_id',
+        'nama_lengkap',
+        'nik',
+        'no_hp',
+        'alamat',
+        'foto', 
+    ];
 
     public function user()
     {

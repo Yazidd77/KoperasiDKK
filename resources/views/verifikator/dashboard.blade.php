@@ -1,96 +1,81 @@
-<x-app-layout title="Dashboard Bendahara">
-
-    {{-- 1. ALERT NOTIFIKASI SUKSES --}}
-    @if(session('success'))
-        <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl relative shadow-sm" role="alert">
-            <div class="flex items-center gap-2">
-                <i class="ph-fill ph-check-circle text-xl"></i>
-                <strong class="font-bold">Berhasil!</strong>
-                <span class="block sm:inline">{{ session('success') }}</span>
-            </div>
+<x-app-layout title="Dashboard Admin">
+    
+    {{-- HEADER SAMBUTAN --}}
+    <div class="bg-red-50 border-l-4 border-red-700 p-6 rounded-r-xl shadow-sm mb-8 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Dashboard Administrator</h1>
+            <p class="text-gray-600 mt-1 flex items-center gap-2 text-sm font-medium">
+                <i class="ph-fill ph-calendar-blank text-red-600"></i>
+                {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
+            </p>
         </div>
-    @endif
-
-    {{-- 2. KARTU STATISTIK ( MONITORING ) --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        
-        {{-- Total Aset --}}
-        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex items-center gap-4">
-            <div class="h-12 w-12 rounded-xl bg-green-50 flex items-center justify-center text-green-600">
-                <i class="ph-fill ph-money text-2xl"></i>
-            </div>
-            <div>
-                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Aset Koperasi</p>
-                <h3 class="text-xl font-extrabold text-gray-900">Rp {{ number_format($totalAset, 0, ',', '.') }}</h3>
-            </div>
-        </div>
-
-        {{-- Menunggu Verifikasi --}}
-        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex items-center gap-4">
-            <div class="h-12 w-12 rounded-xl bg-orange-50 flex items-center justify-center text-orange-600">
-                <i class="ph-fill ph-clock-countdown text-2xl"></i>
-            </div>
-            <div>
-                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Menunggu Verifikasi</p>
-                <h3 class="text-xl font-extrabold text-gray-900">{{ $pendingLoan }} Pengajuan</h3>
-            </div>
-        </div>
-
-        {{-- Anggota Aktif --}}
-        <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex items-center gap-4">
-            <div class="h-12 w-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-                <i class="ph-fill ph-users-three text-2xl"></i>
-            </div>
-            <div>
-                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Anggota Aktif</p>
-                <h3 class="text-xl font-extrabold text-gray-900">{{ $totalAnggota }} Orang</h3>
-            </div>
+        {{-- Ikon Hiasan Kanan --}}
+        <div class="hidden md:block">
+            <i class="ph-duotone ph-shield-check text-6xl text-red-200"></i>
         </div>
     </div>
 
-    {{-- 3. RIWAYAT TRANSAKSI TERAKHIR (TABEL) --}}
-    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
-        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-            <h3 class="font-bold text-gray-900 flex items-center gap-2">
-                <i class="ph-fill ph-clock-counter-clockwise text-gray-500"></i>
-                Riwayat Transaksi Terakhir
+    {{-- DULU DI SINI ADA KARTU TOTAL ANGGOTA & ASET (SUDAH DIHAPUS) --}}
+
+    {{-- TABEL REGISTRASI TERAKHIR --}}
+    <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl border border-gray-100">
+        <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+            <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                <i class="ph-duotone ph-user-plus text-red-600 text-xl"></i>
+                5 Registrasi Terakhir
             </h3>
+            <a href="{{ route('admin.users.index') }}" class="text-xs font-bold text-red-600 hover:text-red-800 hover:underline">
+                Lihat Semua
+            </a>
         </div>
+        
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50 text-gray-500 border-b border-gray-100">
+                <thead class="bg-gray-50 text-gray-500 font-bold uppercase text-xs tracking-wider">
                     <tr>
-                        <th class="px-6 py-3">Tanggal</th>
-                        <th class="px-6 py-3">Anggota</th>
-                        <th class="px-6 py-3">Jenis</th>
-                        <th class="px-6 py-3 text-right">Nominal</th>
-                        <th class="px-6 py-3">Via</th>
+                        <th class="px-6 py-4">Nama Lengkap</th>
+                        <th class="px-6 py-4">Email</th>
+                        <th class="px-6 py-4">Role</th>
+                        <th class="px-6 py-4">Waktu Daftar</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    @forelse($recentSimpanan as $simpanan)
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-3 font-medium">{{ $simpanan->tanggal_bayar->format('d M Y') }}</td>
-                        <td class="px-6 py-3">
-                            <div class="font-bold text-gray-900">{{ $simpanan->user->profile?->nama_lengkap ?? 'User Tanpa Nama' }}</div>
-                            <div class="text-xs text-gray-500">{{ $simpanan->user->profile?->nik ?? '-' }}</div>
-                        </td>
-                        <td class="px-6 py-3">
-                            <span class="capitalize px-2 py-1 rounded-md text-xs font-bold 
-                                {{ $simpanan->jenis_simpanan == 'wajib' ? 'bg-blue-100 text-blue-700' : 
-                                  ($simpanan->jenis_simpanan == 'pokok' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700') }}">
-                                {{ $simpanan->jenis_simpanan }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-3 text-right font-bold text-gray-900">
-                            Rp {{ number_format($simpanan->jumlah, 0, ',', '.') }}
-                        </td>
-                        <td class="px-6 py-3 text-gray-500 capitalize">{{ str_replace('_', ' ', $simpanan->metode_bayar) }}</td>
-                    </tr>
+                    @forelse($recentUsers as $user)
+                        <tr class="hover:bg-red-50/30 transition-colors duration-200">
+                            <td class="px-6 py-4 font-bold text-gray-900">
+                                {{ $user->profile->nama_lengkap ?? 'Belum Setup Profile' }}
+                            </td>
+                            <td class="px-6 py-4 text-gray-600">
+                                {{ $user->email }}
+                            </td>
+                            <td class="px-6 py-4">
+                                @if($user->role == 'admin')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-red-100 text-red-700 border border-red-200">
+                                        <i class="ph-bold ph-shield"></i> Admin
+                                    </span>
+                                @elseif($user->role == 'verifikator')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-700 border border-purple-200">
+                                        <i class="ph-bold ph-stamp"></i> Verifikator
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700 border border-blue-200">
+                                        <i class="ph-bold ph-user"></i> Anggota
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 text-gray-500 text-xs">
+                                <div class="flex flex-col">
+                                    <span class="font-bold">{{ $user->created_at->diffForHumans() }}</span>
+                                    <span class="text-gray-400">{{ $user->created_at->format('d M Y H:i') }}</span>
+                                </div>
+                            </td>
+                        </tr>
                     @empty
-                    <tr>
-                        <td colspan="5" class="px-6 py-8 text-center text-gray-500 italic">Belum ada data transaksi.</td>
-                    </tr>
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-gray-500 italic">
+                                Belum ada data pengguna baru.
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>

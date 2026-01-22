@@ -16,6 +16,7 @@
 
 <body class="h-full font-sans antialiased text-gray-900" x-data="{ sidebarOpen: false }">
 
+    {{-- SIDEBAR --}}
     <aside class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-sm shadow-black/10 transform transition-transform duration-300 lg:translate-x-0"
            :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
         
@@ -36,7 +37,7 @@
                 <p class="px-2 text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 mt-2">Menu Utama</p>
 
                 @if(Auth::user()->role == 'admin')
-                    {{-- MENU ADMIN (Tidak Ada Perubahan) --}}
+                    {{-- MENU ADMIN --}}
                     <a href="{{ route('admin.dashboard') }}"
                        class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('admin.dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-chart-pie-slice text-lg"></i> Dashboard Admin
@@ -48,15 +49,12 @@
 
                 @elseif(Auth::user()->role == 'verifikator')
                     
-                    {{-- LOGIC KUNCI MENU: Cek apakah setup sudah selesai --}}
+                    {{-- MENU VERIFIKATOR (BENDAHARA) --}}
                     @php
                         $isLocked = !Auth::user()->is_setup_completed;
-                        
-                        // Script JS kecil untuk menampilkan alert saat diklik
                         $lockAlert = "alert('harap isi data diri terlebih dahulu.'); return false;";
                     @endphp
 
-                    {{-- 1. DASHBOARD --}}
                     <a href="{{ $isLocked ? '#' : route('verifikator.dashboard') }}"
                        onclick="{{ $isLocked ? $lockAlert : '' }}"
                        class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors 
@@ -66,19 +64,15 @@
                         @if($isLocked) <i class="ph-fill ph-lock-key ml-auto text-xs"></i> @endif
                     </a>
 
-                    {{-- 2. VERIFIKASI PINJAMAN --}}
                     @php $pendingCount = \App\Models\Pinjaman::where('status', 'pending')->count(); @endphp
-                    
                     <a href="{{ $isLocked ? '#' : route('verifikator.pinjaman.verifikasi') }}" 
                        onclick="{{ $isLocked ? $lockAlert : '' }}"
                        class="group flex items-center justify-between px-3 py-3 text-sm font-medium rounded-lg transition-all 
                        {{ $isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.pinjaman.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900') }}">
-                        
                         <div class="flex items-center gap-3">
                             <i class="ph ph-list-checks text-lg {{ $isLocked ? 'text-gray-400' : '' }}"></i>
                             <span>Verifikasi Pinjaman</span>
                         </div>
-                        
                         @if($isLocked)
                             <i class="ph-fill ph-lock-key text-xs"></i>
                         @elseif($pendingCount > 0)
@@ -88,7 +82,6 @@
                         @endif
                     </a>
 
-                    {{-- 3. INPUT SIMPANAN --}}
                     <a href="{{ $isLocked ? '#' : route('verifikator.simpanan.create') }}" 
                        onclick="{{ $isLocked ? $lockAlert : '' }}"
                        class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors 
@@ -98,8 +91,17 @@
                         @if($isLocked) <i class="ph-fill ph-lock-key ml-auto text-xs"></i> @endif
                     </a>
 
+                    <a href="{{ $isLocked ? '#' : route('verifikator.settings.edit') }}" 
+                       onclick="{{ $isLocked ? $lockAlert : '' }}"
+                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors 
+                       {{ $isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.settings.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900') }}">
+                        <i class="ph ph-gear text-lg {{ $isLocked ? 'text-gray-400' : '' }}"></i> 
+                        <span>Pengaturan</span>
+                        @if($isLocked) <i class="ph-fill ph-lock-key ml-auto text-xs"></i> @endif
+                    </a>
+
                 @else
-                    {{-- MENU ANGGOTA BIASA (Tidak Ada Perubahan) --}}
+                    {{-- MENU ANGGOTA BIASA --}}
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors {{ request()->routeIs('dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
                         <i class="ph ph-squares-four text-lg"></i> Dashboard
                     </a>
@@ -115,7 +117,7 @@
                 @endif
             </div>
 
-            {{-- TOMBOL LOGOUT (Sudah diperbaiki sebelumnya) --}}
+            {{-- TOMBOL LOGOUT --}}
             <div class="pt-4 border-t border-gray-100 mt-auto">
                 <form method="POST" action="{{ route('logout') }}" id="logout_form" style="display: none;">
                     @csrf
@@ -128,10 +130,13 @@
         </nav>
     </aside>
 
+    {{-- BACKDROP MOBILE --}}
     <div x-cloak x-show="sidebarOpen" @click="sidebarOpen = false" class="fixed inset-0 bg-gray-900/50 z-40 lg:hidden"></div>
 
+    {{-- KONTEN UTAMA SEBELAH KANAN --}}
     <div class="lg:pl-64 flex flex-col min-h-screen">
         
+        {{-- HEADER --}}
         <header class="h-16 bg-red-700 sticky top-0 z-30 shadow-sm shadow-black/10">
             <div class="h-full px-4 lg:px-8">
                 <div class="h-full max-w-6xl mx-auto flex items-center justify-between">
@@ -152,19 +157,45 @@
                                 </p>
                             </div>
                         </div>
-                        <div class="h-10 w-10 bg-white rounded-full flex items-center justify-center border border-white/40 text-red-700">
-                            <i class="ph-bold ph-user text-xl"></i>
-                        </div>
+                        
+                        {{-- LOGIKA ROUTE PENGATURAN BERDASARKAN ROLE --}}
+                        @php
+                            $settingsRoute = '#';
+                            if(Auth::user()->role == 'verifikator') {
+                                $settingsRoute = route('verifikator.settings.edit');
+                            } else {
+                                // Untuk Anggota & Admin (jika admin punya route yang sama)
+                                $settingsRoute = route('settings.edit');
+                            }
+                        @endphp
+
+                        {{-- FOTO PROFIL (KLIK -> PENGATURAN) --}}
+                        <a href="{{ $settingsRoute }}" 
+                           class="h-10 w-10 bg-white rounded-full flex items-center justify-center border-2 border-white/40 text-red-700 overflow-hidden relative shadow-sm hover:scale-105 hover:ring-2 hover:ring-white/50 transition-all duration-200 group"
+                           title="Pengaturan Profil">
+                           
+                            @if(Auth::user()->profile && Auth::user()->profile->foto)
+                                <img src="{{ asset('storage/fotos/' . Auth::user()->profile->foto) }}" 
+                                     alt="Profile" 
+                                     class="h-full w-full object-cover">
+                            @else
+                                <span class="font-bold text-lg group-hover:text-red-800 transition-colors">
+                                    {{ substr(Auth::user()->profile->nama_lengkap ?? Auth::user()->email, 0, 1) }}
+                                </span>
+                            @endif
+                        </a>
+
                     </div>
                 </div>
             </div>
         </header>
 
+        {{-- MAIN CONTENT --}}
         <main id="main-content" class="flex-1 bg-gray-50">
             <div class="p-4 lg:p-8">
                 <div class="max-w-6xl mx-auto">
                     
-                    {{-- 1. Alert Sukses --}}
+                    {{-- Alert Messages --}}
                     @if(session('success'))
                         <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.duration.500ms
                              class="mb-6 p-4 rounded-xl bg-green-50 border border-green-200 text-green-700 flex items-center gap-3 shadow-sm">
@@ -173,7 +204,6 @@
                         </div>
                     @endif
 
-                    {{-- 2. Alert Error (PENTING: Buat pesan dari Middleware Satpam) --}}
                     @if(session('error'))
                         <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.duration.500ms
                              class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 flex items-center gap-3 shadow-sm">
@@ -182,7 +212,6 @@
                         </div>
                     @endif
 
-                    {{-- 3. Alert Validasi Form --}}
                     @if($errors->any())
                         <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 5000)" x-show="show" x-transition.duration.500ms
                              class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 shadow-sm">
@@ -198,7 +227,6 @@
                         </div>
                     @endif
 
-                    {{-- Slot Konten Utama --}}
                     {{ $slot }}
                 </div>
             </div>
@@ -212,5 +240,33 @@
             </div>
         </footer>
     </div>
+
+    {{-- SCRIPT: AUTO LOGOUT (IDLE DETECTOR) --}}
+    <script>
+        const idleDuration = 15 * 60 * 1000; 
+        
+        let idleTimer;
+
+        function logoutUser() {
+            const logoutForm = document.getElementById('logout_form');
+            if (logoutForm) {
+                logoutForm.submit(); 
+            } else {
+                window.location.reload();
+            }
+        }
+
+        function resetTimer() {
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(logoutUser, idleDuration);
+        }
+
+        window.onload = resetTimer;
+        document.onmousemove = resetTimer;
+        document.onkeypress = resetTimer;
+        document.ontouchstart = resetTimer; 
+        document.onclick = resetTimer;      
+        document.onscroll = resetTimer;     
+    </script>
 </body>
 </html>

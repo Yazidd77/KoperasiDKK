@@ -68,26 +68,43 @@ class ProfileController extends Controller
 
     public function update(Request $request)
     {
-        $user = Auth::user();
-        $profile = $user->profile;
+       $user = Auth::user();
 
+        // 1. Validasi Input
         $request->validate([
-            'no_hp'   => 'required|numeric',
-            'alamat'  => 'required|string|max:500',
-            'password'=> 'nullable|string|min:6|confirmed',
+            'nama_lengkap' => 'required|string|max:255',
+            'no_hp'        => 'required|numeric',
+            'alamat'       => 'required|string|max:255',
+            'foto'         => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Validasi Foto
         ]);
 
-        $profile->update([
-            'no_hp'  => $request->no_hp,
-            'alamat' => $request->alamat,
-        ]);
+        // 2. Siapkan data update
+        $dataUpdate = [
+            'nama_lengkap' => $request->nama_lengkap,
+            'no_hp'        => $request->no_hp,
+            'alamat'       => $request->alamat,
+        ];
 
-        if ($request->filled('password')) {
-            $user->update([
-                'password' => bcrypt($request->password)
-            ]);
+        // 3. LOGIKA UPLOAD FOTO (Sama persis dengan Verifikator)
+        if ($request->hasFile('foto')) {
+            
+            // Hapus foto lama jika ada
+            if ($user->profile->foto) {
+                if (\Illuminate\Support\Facades\Storage::disk('public')->exists('fotos/' . $user->profile->foto)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete('fotos/' . $user->profile->foto);
+                }
+            }
+
+            // Simpan foto baru ke folder public/fotos
+            $filename = time() . '_' . $request->file('foto')->getClientOriginalName();
+            $request->file('foto')->storeAs('fotos', $filename, 'public');
+
+            $dataUpdate['foto'] = $filename;
         }
 
-        return back()->with('success', 'Profil berhasil diperbarui!');
+        // 4. Simpan ke Database
+        $user->profile->update($dataUpdate);
+
+        return redirect()->back()->with('success', 'Profil berhasil diperbarui!');
     }
 }
