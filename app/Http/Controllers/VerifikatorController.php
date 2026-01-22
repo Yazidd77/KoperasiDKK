@@ -15,7 +15,12 @@ class VerifikatorController extends Controller
     {
         // 1. Statistik
         $totalAnggota = User::where('role', 'user')->where('status_akun', 'active')->count();
+<<<<<<< HEAD
         $totalAset    = Simpanan::sum('jumlah');
+=======
+        $totalAset    = Simpanan::sum('jumlah'); 
+        $pendingLoan  = Pinjaman::where('status', 'pending')->count(); 
+>>>>>>> f9f0d31270e3996656ab6ff8ff9701a6f7ee9900
 
         // 2. Ambil Daftar Pengajuan Pinjaman (Status Menunggu)
         $pengajuanPinjaman = Pinjaman::where('status', 'pending')
@@ -37,8 +42,11 @@ class VerifikatorController extends Controller
         ));
     }
 
+<<<<<<< HEAD
     // --- FITUR SIMPANAN ---
 
+=======
+>>>>>>> f9f0d31270e3996656ab6ff8ff9701a6f7ee9900
     public function createSimpanan()
     {
         $users = User::with('profile')
@@ -73,6 +81,7 @@ class VerifikatorController extends Controller
         return redirect()->route('verifikator.dashboard')->with('success', 'Simpanan berhasil dicatat!');
     }
 
+<<<<<<< HEAD
     // --- FITUR VERIFIKASI PINJAMAN ---
 
     // 1. Halaman List Verifikasi (Tabel Besar)
@@ -169,5 +178,53 @@ class VerifikatorController extends Controller
         $user->profile->update($dataUpdate);
 
         return redirect()->back()->with('success', 'Profil dan Foto berhasil diperbarui!');
+=======
+    public function indexPinjaman()
+    {
+        $pinjaman = Pinjaman::with('user.profile')
+                            ->where('status', 'pending')
+                            ->orderBy('created_at', 'asc')
+                            ->get();
+
+        return view('verifikator.pinjaman.index', compact('pinjaman'));
+    }
+
+    public function showPinjaman($id)
+    {
+        $pinjaman = Pinjaman::with(['user.profile', 'user.simpanan'])->findOrFail($id);
+
+        $totalSimpananUser = $pinjaman->user->simpanan->sum('jumlah');
+        
+        $pinjamanAktifLain = Pinjaman::where('user_id', $pinjaman->user_id)
+                                     ->where('status', 'approved')
+                                     ->where('sisa_tagihan', '>', 0)
+                                     ->count();
+
+        return view('verifikator.pinjaman.show', compact('pinjaman', 'totalSimpananUser', 'pinjamanAktifLain'));
+    }
+
+    public function approvePinjaman($id)
+    {
+        $pinjaman = Pinjaman::findOrFail($id);
+        
+        $pinjaman->update([
+            'status' => 'approved',
+            'tanggal_disetujui' => now(),
+        ]);
+
+        return redirect()->route('verifikator.pinjaman.index')->with('success', 'Pinjaman berhasil disetujui.');
+    }
+
+    public function rejectPinjaman($id)
+    {
+        $pinjaman = Pinjaman::findOrFail($id);
+        
+        $pinjaman->update([
+            'status' => 'rejected',
+            'tanggal_disetujui' => now(),
+        ]);
+
+        return redirect()->route('verifikator.pinjaman.index')->with('success', 'Pinjaman ditolak.');
+>>>>>>> f9f0d31270e3996656ab6ff8ff9701a6f7ee9900
     }
 }
