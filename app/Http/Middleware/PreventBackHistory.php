@@ -8,19 +8,15 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PreventBackHistory
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
 
+        // KITA TIMPA HEADER AGAR BROWSER TIDAK MENYIMPAN CACHE
         return $response->withHeaders([
-            'Cache-Control' => 'no-cache, no-store, max-age=0, must-revalidate',
+            'Cache-Control' => 'nocache, no-store, max-age=0, must-revalidate',
             'Pragma'        => 'no-cache',
-            'Expires'       => 'Sun, 02 Jan 1990 00:00:00 GMT',
+            'Expires'       => 'Fri, 01 Jan 1990 00:00:00 GMT',
         ]);
     }
 }

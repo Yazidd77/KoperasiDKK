@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo e($title ?? 'Koperasi'); ?> - DKK Semarang</title>
+    <title><?php echo e($title ?? 'Koperasi'); ?> - Koperasi DKK Semarang</title>
 
     <link rel="shortcut icon" href="<?php echo e(asset('images/logo-dinkes.png')); ?>" type="image/png">
 
@@ -50,32 +50,30 @@
                 <?php elseif(Auth::user()->role == 'verifikator'): ?>
                     
                     
-                    <?php
-                        $isLocked = !Auth::user()->is_setup_completed;
-                        $lockAlert = "alert('harap isi data diri terlebih dahulu.'); return false;";
-                    ?>
-
-                    <a href="<?php echo e($isLocked ? '#' : route('verifikator.dashboard')); ?>"
-                       onclick="<?php echo e($isLocked ? $lockAlert : ''); ?>"
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors 
-                       <?php echo e($isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900')); ?>">
-                        <i class="ph ph-stamp text-lg <?php echo e($isLocked ? 'text-gray-400' : ''); ?>"></i> 
+                    
+                    
+                    <a href="<?php echo e(route('verifikator.dashboard')); ?>"
+                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors <?php echo e(request()->routeIs('verifikator.dashboard') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'); ?>">
+                        <i class="ph ph-stamp text-lg"></i> 
                         <span>Dashboard</span>
-                        <?php if($isLocked): ?> <i class="ph-fill ph-lock-key ml-auto text-xs"></i> <?php endif; ?>
                     </a>
 
+                    
+                    <a href="<?php echo e(route('verifikator.simpanan.create')); ?>" 
+                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors <?php echo e(request()->routeIs('verifikator.simpanan.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'); ?>">
+                        <i class="ph ph-money text-lg"></i> 
+                        <span>Input Simpanan</span>
+                    </a>
+
+                    
                     <?php $pendingCount = \App\Models\Pinjaman::where('status', 'pending')->count(); ?>
-                    <a href="<?php echo e($isLocked ? '#' : route('verifikator.pinjaman.verifikasi')); ?>" 
-                       onclick="<?php echo e($isLocked ? $lockAlert : ''); ?>"
-                       class="group flex items-center justify-between px-3 py-3 text-sm font-medium rounded-lg transition-all 
-                       <?php echo e($isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.pinjaman.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900')); ?>">
+                    <a href="<?php echo e(route('verifikator.pinjaman.index')); ?>" 
+                       class="group flex items-center justify-between px-3 py-3 text-sm font-medium rounded-lg transition-colors <?php echo e(request()->routeIs('verifikator.pinjaman.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'); ?>">
                         <div class="flex items-center gap-3">
-                            <i class="ph ph-list-checks text-lg <?php echo e($isLocked ? 'text-gray-400' : ''); ?>"></i>
-                            <span>Verifikasi Pinjaman</span>
+                            <i class="ph ph-file-text text-lg"></i> 
+                            <span>Ajuan Pinjaman</span>
                         </div>
-                        <?php if($isLocked): ?>
-                            <i class="ph-fill ph-lock-key text-xs"></i>
-                        <?php elseif($pendingCount > 0): ?>
+                        <?php if($pendingCount > 0): ?>
                             <span class="flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white shadow-sm group-hover:bg-red-700 group-hover:scale-110 transition-transform">
                                 <?php echo e($pendingCount); ?>
 
@@ -83,22 +81,27 @@
                         <?php endif; ?>
                     </a>
 
-                    <a href="<?php echo e($isLocked ? '#' : route('verifikator.simpanan.create')); ?>" 
-                       onclick="<?php echo e($isLocked ? $lockAlert : ''); ?>"
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors 
-                       <?php echo e($isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.simpanan.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900')); ?>">
-                        <i class="ph ph-money text-lg <?php echo e($isLocked ? 'text-gray-400' : ''); ?>"></i> 
-                        <span>Input Simpanan</span>
-                        <?php if($isLocked): ?> <i class="ph-fill ph-lock-key ml-auto text-xs"></i> <?php endif; ?>
+                    
+                    <?php $pendingBayar = \App\Models\Pembayaran::where('status', 'pending')->count(); ?>
+                    <a href="<?php echo e(route('verifikator.pembayaran.verifikasi')); ?>" 
+                       class="group flex items-center justify-between px-3 py-3 text-sm font-medium rounded-lg transition-colors <?php echo e(request()->routeIs('verifikator.pembayaran.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'); ?>">
+                        <div class="flex items-center gap-3">
+                            <i class="ph ph-receipt text-lg"></i> 
+                            <span>Cek Pembayaran</span>
+                        </div>
+                        <?php if($pendingBayar > 0): ?>
+                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-green-600 text-[10px] font-bold text-white shadow-sm group-hover:bg-green-700 group-hover:scale-110 transition-transform">
+                                <?php echo e($pendingBayar); ?>
+
+                            </span>
+                        <?php endif; ?>
                     </a>
 
-                    <a href="<?php echo e($isLocked ? '#' : route('verifikator.settings.edit')); ?>" 
-                       onclick="<?php echo e($isLocked ? $lockAlert : ''); ?>"
-                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors 
-                       <?php echo e($isLocked ? 'text-gray-400 cursor-not-allowed bg-gray-50' : (request()->routeIs('verifikator.settings.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900')); ?>">
-                        <i class="ph ph-gear text-lg <?php echo e($isLocked ? 'text-gray-400' : ''); ?>"></i> 
+                    
+                    <a href="<?php echo e(route('verifikator.settings.edit')); ?>" 
+                       class="flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-lg transition-colors <?php echo e(request()->routeIs('verifikator.settings.*') ? 'bg-red-50 text-red-700 border-l-4 border-red-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'); ?>">
+                        <i class="ph ph-gear text-lg"></i> 
                         <span>Pengaturan</span>
-                        <?php if($isLocked): ?> <i class="ph-fill ph-lock-key ml-auto text-xs"></i> <?php endif; ?>
                     </a>
 
                 <?php else: ?>
@@ -167,7 +170,6 @@
                             if(Auth::user()->role == 'verifikator') {
                                 $settingsRoute = route('verifikator.settings.edit');
                             } else {
-                                // Untuk Anggota & Admin (jika admin punya route yang sama)
                                 $settingsRoute = route('settings.edit');
                             }
                         ?>
@@ -273,5 +275,63 @@
         document.onclick = resetTimer;      
         document.onscroll = resetTimer;     
     </script>
+
+    
+    
+    <script>
+        document.addEventListener('visibilitychange', function() {
+            // Hanya jalankan cek jika tab sedang dibuka/aktif
+            if (document.visibilityState === 'visible') {
+                checkSession();
+            }
+        });
+
+        function checkSession() {
+            // Gunakan timestamp agar browser tidak mengambil data cache lama
+            let noCacheUrl = '/check-session-user?t=' + new Date().getTime();
+
+            fetch(noCacheUrl, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json',
+                    'Cache-Control': 'no-cache'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Konversi ke String agar '1' sama dengan 1
+                let localUserId = String("<?php echo e(Auth::id()); ?>"); 
+                let serverUserId = String(data.user_id);
+
+                console.log(`Cek Sesi: Local=${localUserId}, Server=${serverUserId}`);
+
+                // KONDISI 1: JIKA ID SAMA (Tab ini adalah tab yang benar/aktif)
+                if (localUserId === serverUserId) {
+                    return; // Aman, tidak perlu ngapa-ngapain
+                }
+
+                // KONDISI 2: JIKA ID BEDA (Tab ini adalah tab lama)
+                if (localUserId !== serverUserId) {
+                    
+                    // Jika Server ID null (artinya user logout di tab lain)
+                    if (serverUserId === 'null' || serverUserId === '' || serverUserId === 'undefined') {
+                        // Redirect ke login karena sesi memang sudah habis
+                        window.location.href = "<?php echo e(route('login')); ?>";
+                    } 
+                    // Jika Server ID ada tapi beda (artinya Ganti Akun di tab sebelah)
+                    else {
+                        // Redirect ke halaman pemberitahuan "Akun Berubah"
+                        // PENTING: Jangan logout, jangan ke login. Cuma pindah ke ruang isolasi.
+                        window.location.href = "<?php echo e(route('account.changed')); ?>"; 
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Gagal mengecek sesi:', error);
+            });
+        }
+    </script>
+
 </body>
 </html><?php /**PATH C:\PKL\KoperasiDinkes\Koperasi-Dinkes\resources\views/components/app-layout.blade.php ENDPATH**/ ?>

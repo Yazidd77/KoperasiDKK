@@ -11,16 +11,29 @@ use Illuminate\Validation\Rule;
 use App\Models\User;
 use App\Models\Simpanan;
 use App\Mail\UndanganAktivasiAkun;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
     public function index()
     {
+       {
         $totalAset = Simpanan::sum('jumlah');
-        $totalAnggota = User::where('role', 'user')->where('status', 'active')->count();
-        $users = User::with('profile')->where('role', 'user')->latest()->take(5)->get();
+        
+        // PERBAIKAN 1: Hitung User DAN Verifikator (Kecuali Admin)
+        $totalAnggota = User::where('role', '!=', 'admin') // Ambil selain admin
+                            ->where('status', 'active')
+                            ->count();
+
+        // PERBAIKAN 2: List 5 User Terakhir juga harus menampilkan Verifikator
+        $users = User::with('profile')
+                     ->where('role', '!=', 'admin') // Ambil selain admin
+                     ->latest()
+                     ->take(5)
+                     ->get();
 
         return view('admin.dashboard', compact('totalAnggota', 'totalAset', 'users'));
+    }
     }
 
     public function users(Request $request)
@@ -102,16 +115,20 @@ class AdminController extends Controller
             'role' => 'required|in:admin,verifikator,user',
             'status' => 'required|in:active,pending,inactive',
             'password' => 'nullable|min:8',
+            'foto' => 'nullable|image|max:2048', // Tambahan validasi foto
             'nama_lengkap' => 'nullable|string|max:255',
             'nik' => 'nullable|numeric',
             'unit_kerja' => 'nullable|string',
             'no_hp' => 'nullable|string',
             'alamat' => 'nullable|string',
+            'nama_bank' => 'nullable|string',      // Tambahan
+            'no_rekening' => 'nullable|string',    // Tambahan
         ]);
 
         DB::beginTransaction();
 
         try {
+            // 1. Update Data User (Login)
             $userData = [
                 'email' => $request->email,
                 'role' => $request->role,
@@ -124,23 +141,35 @@ class AdminController extends Controller
 
             $user->update($userData);
 
+            // 2. Siapkan Data Profil
+            $profileData = [
+                'nama_lengkap' => $request->nama_lengkap, // Sesuaikan name di form (nama -> nama_lengkap)
+                'nik' => $request->nik,
+                'jenis_kelamin' => $request->jenis_kelamin ?? 'L',
+                'unit_kerja' => $request->unit_kerja,
+                'no_hp' => $request->no_hp,
+                'alamat' => $request->alamat,
+                'nama_bank' => $request->nama_bank,
+                'nomor_rekening' => $request->no_rekening,
+            ];
+
+            // 3. LOGIKA UPLOAD FOTO (INI YANG BARU)
+            if ($request->hasFile('foto')) {
+                // Hapus foto lama jika ada
+                if ($user->profile && $user->profile->foto) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete('fotos/' . $user->profile->foto);
+                }
+                
+                // Simpan foto baru
+                $path = $request->file('foto')->store('fotos', 'public');
+                $profileData['foto'] = basename($path);
+            }
+
+            // 4. Simpan ke Tabel Profile (Update or Create)
             if ($user->profile) {
-                $user->profile()->update([
-                    'nama_lengkap' => $request->nama_lengkap,
-                    'nik' => $request->nik,
-                    'unit_kerja' => $request->unit_kerja,
-                    'no_hp' => $request->no_hp,
-                    'alamat' => $request->alamat,
-                ]);
+                $user->profile()->update($profileData);
             } else {
-                $user->profile()->create([
-                    'nama_lengkap' => $request->nama_lengkap,
-                    'nik' => $request->nik,
-                    'unit_kerja' => $request->unit_kerja,
-                    'no_hp' => $request->no_hp,
-                    'alamat' => $request->alamat,
-                    'jenis_kelamin' => 'L',
-                ]);
+                $user->profile()->create($profileData);
             }
 
             DB::commit();
@@ -149,7 +178,8 @@ class AdminController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Terjadi kesalahan saat menyimpan data ke database.');
+            // Tampilkan pesan error asli untuk debugging (opsional)
+            return back()->with('error', 'Gagal menyimpan: ' . $e->getMessage());
         }
     }
 

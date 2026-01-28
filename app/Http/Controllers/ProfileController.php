@@ -70,7 +70,7 @@ class ProfileController extends Controller
                     'password' => Hash::make($request->password),
                     'status_akun' => 'active',
                     'activation_token' => null,
-                    'email_verified_at' => now(),
+                    //'email_verified_at' => now(),
                 ]);
             }
 
@@ -84,6 +84,11 @@ class ProfileController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
+            
+            // --- TAMBAHKAN KODE INI ---
+            dd($e->getMessage()); 
+            // --------------------------
+
             return back()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
@@ -98,48 +103,13 @@ class ProfileController extends Controller
 
     public function update(Request $request)
     {
-       $user = Auth::user();
+        $user = Auth::user();
 
-        // 1. Validasi Input
+        // 1. Validasi Input (Saya tambahkan validasi foto)
         $request->validate([
-<<<<<<< HEAD
-            'nama_lengkap' => 'required|string|max:255',
-            'no_hp'        => 'required|numeric',
-            'alamat'       => 'required|string|max:255',
-            'foto'         => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Validasi Foto
-        ]);
-
-        // 2. Siapkan data update
-        $dataUpdate = [
-            'nama_lengkap' => $request->nama_lengkap,
-            'no_hp'        => $request->no_hp,
-            'alamat'       => $request->alamat,
-        ];
-
-        // 3. LOGIKA UPLOAD FOTO (Sama persis dengan Verifikator)
-        if ($request->hasFile('foto')) {
-            
-            // Hapus foto lama jika ada
-            if ($user->profile->foto) {
-                if (\Illuminate\Support\Facades\Storage::disk('public')->exists('fotos/' . $user->profile->foto)) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete('fotos/' . $user->profile->foto);
-                }
-            }
-
-            // Simpan foto baru ke folder public/fotos
-            $filename = time() . '_' . $request->file('foto')->getClientOriginalName();
-            $request->file('foto')->storeAs('fotos', $filename, 'public');
-
-            $dataUpdate['foto'] = $filename;
-        }
-
-        // 4. Simpan ke Database
-        $user->profile->update($dataUpdate);
-
-        return redirect()->back()->with('success', 'Profil berhasil diperbarui!');
-=======
             'no_hp'            => 'required|numeric',
             'alamat'           => 'required|string|max:500',
+            'foto'             => 'nullable|image|max:2048', // <--- Validasi Foto
             'current_password' => 'nullable|required_with:password|current_password',
             'password'         => ['nullable', 'confirmed', Password::defaults()],
         ]);
@@ -147,11 +117,30 @@ class ProfileController extends Controller
         DB::beginTransaction();
 
         try {
-            $profile->update([
+            // Siapkan data dasar yang mau diupdate
+            $profileData = [
                 'no_hp'  => $request->no_hp,
                 'alamat' => $request->alamat,
-            ]);
+            ];
 
+            // 2. LOGIKA UPLOAD FOTO (INI YANG BARU)
+            if ($request->hasFile('foto')) {
+                // A. Hapus foto lama jika ada (biar server gak penuh)
+                if ($user->profile->foto) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete('fotos/' . $user->profile->foto);
+                }
+
+                // B. Simpan foto baru ke folder storage/app/public/fotos
+                $path = $request->file('foto')->store('fotos', 'public');
+                
+                // C. Masukkan nama file ke array data
+                $profileData['foto'] = basename($path);
+            }
+
+            // 3. Update Tabel Profiles
+            $user->profile->update($profileData);
+
+            // 4. Update Password (Jika diisi)
             if ($request->filled('password')) {
                 $user->update([
                     'password' => Hash::make($request->password)
@@ -160,12 +149,11 @@ class ProfileController extends Controller
 
             DB::commit();
 
-            return back()->with('success', 'Pengaturan akun berhasil diperbarui.');
+            return back()->with('success', 'Profil berhasil diperbarui!');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Gagal memperbarui profil.');
+            return back()->with('error', 'Gagal memperbarui profil: ' . $e->getMessage());
         }
->>>>>>> f9f0d31270e3996656ab6ff8ff9701a6f7ee9900
     }
 }

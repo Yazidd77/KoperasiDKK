@@ -1,172 +1,145 @@
 <x-app-layout title="Verifikasi Pinjaman">
 
-    {{-- Header --}}
     <div class="mb-6 flex justify-between items-center">
         <div>
             <h1 class="text-2xl font-bold text-gray-900">Verifikasi Pinjaman</h1>
-            <p class="text-sm text-gray-500">Daftar anggota yang menunggu persetujuan pinjaman.</p>
+            <p class="text-sm text-gray-500">Daftar pengajuan pinjaman yang menunggu persetujuan Anda.</p>
         </div>
-        <div class="bg-orange-100 text-orange-700 px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2">
-            <i class="ph-fill ph-clock-countdown text-lg"></i>
-            {{ $pengajuanPinjaman->count() }} Menunggu
+        
+        <div class="bg-orange-50 text-orange-700 px-4 py-2 rounded-lg text-sm font-bold border border-orange-200">
+            {{ $pengajuanPinjaman->count() }} Pengajuan Menunggu
         </div>
     </div>
 
-    {{-- Alert Sukses --}}
-    @if(session('success'))
-        <div class="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl flex items-center gap-2 shadow-sm">
-            <i class="ph-fill ph-check-circle text-xl"></i>
-            <strong>Berhasil:</strong> {{ session('success') }}
-        </div>
-    @endif
-
-    {{-- Tabel Full --}}
+    {{-- TABEL DATA --}}
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-
-        @if($pengajuanPinjaman->isEmpty())
-            <div class="p-10 text-center text-gray-400">
-                <i class="ph-duotone ph-check-circle text-4xl mb-2 text-gray-300"></i>
-                <p>Tidak ada pengajuan pinjaman yang perlu diverifikasi saat ini.</p>
-            </div>
-        @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="bg-gray-50 text-gray-800 font-bold uppercase text-xs tracking-wider">
-                        <tr>
-                            <th class="px-6 py-4">Tgl Pengajuan</th>
-                            <th class="px-6 py-4">Anggota</th>
-                            <th class="px-6 py-4">Keperluan</th>
-                            <th class="px-6 py-4">Nominal Pinjaman</th>
-                            <th class="px-6 py-4 text-right">Total Tagihan</th>
-                            <th class="px-6 py-4 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach($pengajuanPinjaman as $item)
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-gray-600">
+                <thead class="bg-gray-50 text-gray-900 font-bold uppercase text-xs tracking-wider">
+                    <tr>
+                        <th class="px-6 py-4">Tanggal</th>
+                        <th class="px-6 py-4">Anggota</th>
+                        <th class="px-6 py-4">Jumlah Pinjaman</th>
+                        <th class="px-6 py-4">Tenor</th>
+                        <th class="px-6 py-4">Total Simpanan</th>
+                        <th class="px-6 py-4 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($pengajuanPinjaman as $item)
                         <tr class="hover:bg-gray-50 transition-colors">
+                            {{-- Tanggal --}}
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
+                                {{ $item->created_at->format('d M Y') }}
+                                <div class="text-xs text-gray-400 font-normal">{{ $item->created_at->format('H:i') }} WIB</div>
+                            </td>
                             
-                            {{-- 1. Tanggal --}}
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="font-medium text-gray-900">
-                                    {{ $item->created_at->format('d M Y') }}
-                                </div>
-                                <div class="text-xs text-gray-400">
-                                    {{ $item->created_at->format('H:i') }} WIB
-                                </div>
+                            {{-- Info Anggota --}}
+                            <td class="px-6 py-4">
+                                <div class="font-bold text-gray-900">{{ $item->user->profile->nama_lengkap ?? $item->user->email }}</div>
+                                <div class="text-xs text-gray-500">{{ $item->user->email }}</div>
                             </td>
 
-                            {{-- 2. Anggota --}}
-                            <td class="px-6 py-4">
-                                <div class="font-bold text-gray-900">
-                                    {{ $item->user->profile?->nama_lengkap ?? 'Tanpa Nama' }}
-                                </div>
-                                <div class="text-xs text-gray-500 mb-1.5">
-                                    NIK: {{ $item->user->profile?->nik ?? '-' }}
-                                </div>
-
-                                {{-- INFO TOTAL SIMPANAN --}}
-                                <div class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md text-xs font-bold border border-emerald-100 shadow-sm" title="Total akumulasi simpanan anggota ini">
-                                    <i class="ph-fill ph-piggy-bank text-emerald-600"></i>
-                                    <span>
-                                        Simpanan: Rp {{ number_format($item->user->simpanan->sum('jumlah'), 0, ',', '.') }}
-                                    </span>
+                            {{-- Jumlah --}}
+                            <td class="px-6 py-4 font-bold text-gray-900">
+                                Rp {{ number_format($item->jumlah_pengajuan, 0, ',', '.') }}
+                                <div class="text-xs text-gray-500 font-normal block mt-1 italic">
+                                    "{{ Str::limit($item->alasan, 20) }}"
                                 </div>
                             </td>
-
-                            {{-- 3. Keperluan --}}
+                            
+                            {{-- Tenor --}}
                             <td class="px-6 py-4">
-                                <p class="italic text-gray-600">"{{ $item->alasan }}"</p>
-                            </td>
-
-                            {{-- 4. Detail Pinjaman --}}
-                            <td class="px-6 py-4">
-                                <div class="font-bold text-gray-900">
-                                    Rp {{ number_format($item->jumlah_pengajuan, 0, ',', '.') }}
-                                </div>
-                                <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded font-bold">
+                                <span class="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs font-bold">
                                     {{ $item->durasi_bulan }} Bulan
                                 </span>
                             </td>
 
-                            {{-- 5. Sisa Tagihan --}}
-                            <td class="px-6 py-4 text-right">
-                                <div class="font-bold text-red-600 text-base">
-                                    Rp {{ number_format($item->sisa_tagihan, 0, ',', '.') }}
+                            {{-- Total Simpanan (Untuk Pertimbangan) --}}
+                            <td class="px-6 py-4">
+                                @php 
+                                    $totalSimpanan = $item->user->simpanan->sum('jumlah'); 
+                                    $ratio = ($totalSimpanan > 0) ? ($item->jumlah_pengajuan / $totalSimpanan) : 0;
+                                @endphp
+                                
+                                <div class="text-xs">
+                                    Rp {{ number_format($totalSimpanan, 0, ',', '.') }}
                                 </div>
-                                <div class="text-xs text-gray-400">
-                                    Termasuk Bunga
-                                </div>
+
+                                {{-- Indikator Keamanan (Jika pinjaman > 3x lipat simpanan, beri warning) --}}
+                                @if($item->jumlah_pengajuan > $totalSimpanan * 3)
+                                    <span class="text-[10px] text-red-600 font-bold flex items-center gap-1 mt-1">
+                                        <i class="ph-fill ph-warning"></i> High Risk
+                                    </span>
+                                @else
+                                    <span class="text-[10px] text-green-600 font-bold flex items-center gap-1 mt-1">
+                                        <i class="ph-fill ph-check"></i> Aman
+                                    </span>
+                                @endif
                             </td>
 
-                            {{-- 6. Aksi --}}
+                            {{-- AKSI --}}
                             <td class="px-6 py-4 text-center">
-                                <div class="flex justify-center gap-2">
+                                <div class="flex items-center justify-center gap-2" x-data="{ modalOpen: false }">
                                     
-                                    {{-- Tombol Approve (Langsung Submit) --}}
-                                    <form action="{{ route('verifikator.pinjaman.approve', $item->id) }}" method="POST" onsubmit="return confirm('Setujui pinjaman atas nama {{ $item->user->profile?->nama_lengkap }}?');">
+                                    {{-- 1. TOMBOL SETUJUI --}}
+                                    <form action="{{ route('verifikator.pinjaman.approve', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menyetujui pinjaman ini?')">
                                         @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="bg-green-500 hover:bg-green-600 text-white px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1 text-xs font-bold">
-                                            <i class="ph-bold ph-check"></i> Terima
+                                        <button type="submit" class="bg-green-100 text-green-700 p-2 rounded-lg hover:bg-green-600 hover:text-white transition-all shadow-sm" title="Setujui">
+                                            <i class="ph-bold ph-check text-lg"></i>
                                         </button>
                                     </form>
 
-                                    {{-- Tombol Reject (Membuka Modal dengan Auto Focus) --}}
-                                    <div x-data="{ openModal: false }">
-                                        
-                                        {{-- Trigger Button: Menambahkan $nextTick untuk fokus otomatis --}}
-                                        <button @click="openModal = true; $nextTick(() => $refs.inputAlasan.focus())" type="button" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1 text-xs font-bold">
-                                            <i class="ph-bold ph-x"></i> Tolak
-                                        </button>
-                                    
-                                        {{-- Modal / Popup --}}
-                                        <div x-show="openModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm" x-cloak>
-                                            <div @click.away="openModal = false" class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 transform transition-all text-left">
+                                    {{-- 2. TOMBOL TOLAK (Buka Modal) --}}
+                                    <button @click="modalOpen = true" class="bg-red-100 text-red-700 p-2 rounded-lg hover:bg-red-600 hover:text-white transition-all shadow-sm" title="Tolak">
+                                        <i class="ph-bold ph-x text-lg"></i>
+                                    </button>
+
+                                    {{-- === MODAL ALASAN PENOLAKAN (AlpineJS) === --}}
+                                    <div x-show="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm" style="display: none;">
+                                        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 transform transition-all" @click.away="modalOpen = false">
+                                            
+                                            <h3 class="text-lg font-bold text-gray-900 mb-2 text-left">Tolak Pinjaman</h3>
+                                            <p class="text-sm text-gray-500 mb-4 text-left">
+                                                Masukkan alasan penolakan untuk memberi tahu anggota.
+                                            </p>
+
+                                            <form action="{{ route('verifikator.pinjaman.reject', $item->id) }}" method="POST">
+                                                @csrf
+                                                <textarea name="alasan" rows="3" required placeholder="Contoh: Saldo simpanan belum mencukupi..." 
+                                                    class="w-full rounded-xl border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 text-sm mb-4"></textarea>
                                                 
-                                                <h3 class="text-lg font-bold text-gray-900 mb-2">Tolak Pengajuan?</h3>
-                                                <p class="text-sm text-gray-500 mb-4">
-                                                    Berikan alasan kenapa pengajuan atas nama <strong>{{ $item->user->profile->nama_lengkap }}</strong> ditolak.
-                                                </p>
-                                    
-                                                <form action="{{ route('verifikator.pinjaman.reject', $item->id) }}" method="POST">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    
-                                                    <div class="mb-4">
-                                                        <label class="block text-xs font-bold text-gray-700 mb-1">Alasan Penolakan <span class="text-red-500">*</span></label>
-                                                        
-                                                        {{-- Textarea dengan x-ref untuk target focus --}}
-                                                        <textarea 
-                                                            x-ref="inputAlasan"
-                                                            name="alasan_penolakan" 
-                                                            rows="3" 
-                                                            required
-                                                            class="w-full rounded-xl border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 text-sm placeholder:italic"
-                                                            placeholder="Ketik alasan di sini..."></textarea>
-                                                    </div>
-                                    
-                                                    <div class="flex justify-end gap-3">
-                                                        <button @click="openModal = false" type="button" class="px-4 py-2 text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition">
-                                                            Batal
-                                                        </button>
-                                                        <button type="submit" class="px-4 py-2 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-lg shadow-red-200 transition">
-                                                            Kirim Penolakan
-                                                        </button>
-                                                    </div>
-                                                </form>
-                                    
-                                            </div>
+                                                <div class="flex justify-end gap-3">
+                                                    <button type="button" @click="modalOpen = false" class="px-4 py-2 text-gray-700 bg-gray-100 rounded-xl text-sm font-bold hover:bg-gray-200">
+                                                        Batal
+                                                    </button>
+                                                    <button type="submit" class="px-4 py-2 text-white bg-red-600 rounded-xl text-sm font-bold hover:bg-red-700">
+                                                        Tolak Pengajuan
+                                                    </button>
+                                                </div>
+                                            </form>
                                         </div>
                                     </div>
+                                    {{-- End Modal --}}
 
                                 </div>
                             </td>
                         </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-gray-400 italic">
+                                <div class="mb-3 flex justify-center">
+                                    <div class="h-12 w-12 bg-gray-50 rounded-full flex items-center justify-center border border-gray-100">
+                                        <i class="ph-duotone ph-check-circle text-2xl text-green-500"></i>
+                                    </div>
+                                </div>
+                                <p>Tidak ada pengajuan pinjaman baru.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
 </x-app-layout>

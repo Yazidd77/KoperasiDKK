@@ -5,12 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Pinjaman;
-<<<<<<< HEAD
-use App\Models\Simpanan; // <--- PENTING: Import Model Simpanan
-=======
+use App\Models\Simpanan;
 use Barryvdh\DomPDF\Facade\Pdf;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
->>>>>>> f9f0d31270e3996656ab6ff8ff9701a6f7ee9900
 
 class PinjamanController extends Controller
 {
@@ -25,71 +22,60 @@ class PinjamanController extends Controller
         return view('user.pinjaman', compact('pinjaman'));
     }
 
-    // --- BAGIAN INI YANG DIUBAH ---
     public function create()
     {
        $userId = Auth::id();
 
-        // --- CEK 1: APAKAH ADA PENGAJUAN YANG MASIH GANTUNG (PENDING)? ---
-        $cekPending = Pinjaman::where('user_id', $userId)
-                              ->where('status', 'pending')
-                              ->exists();
+       // CEK 1: APAKAH ADA PENGAJUAN YANG MASIH GANTUNG (PENDING)?
+       $cekPending = Pinjaman::where('user_id', $userId)
+                             ->where('status', 'pending')
+                             ->exists();
 
-        // Jika ada yang pending, tolak dan tendang balik
-        if ($cekPending) {
-            return redirect()->route('pinjaman.index')
-                ->with('error', 'Mohon maaf, Anda tidak dapat mengajukan pinjaman baru karena masih ada pengajuan sebelumnya yang berstatus "Menunggu". Harap tunggu konfirmasi Verifikator.');
-        }
+       if ($cekPending) {
+           return redirect()->route('pinjaman.index')
+               ->with('error', 'Mohon maaf, Anda tidak dapat mengajukan pinjaman baru karena masih ada pengajuan sebelumnya yang berstatus "Menunggu". Harap tunggu konfirmasi Verifikator.');
+       }
 
-        // --- CEK 2: APAKAH PUNYA SIMPANAN? (Kodingan sebelumnya) ---
-        $hasSimpanan = Simpanan::where('user_id', $userId)->exists();
+       // CEK 2: APAKAH PUNYA SIMPANAN?
+       $hasSimpanan = Simpanan::where('user_id', $userId)->exists();
 
-        if (!$hasSimpanan) {
-            return redirect()->route('pinjaman.index')
-                ->with('error', 'Maaf, Anda belum bisa mengajukan pinjaman karena belum memiliki riwayat Simpanan. Silakan hubungi Bendahara.');
-        }
+       if (!$hasSimpanan) {
+           return redirect()->route('pinjaman.index')
+               ->with('error', 'Maaf, Anda belum bisa mengajukan pinjaman karena belum memiliki riwayat Simpanan. Silakan hubungi Bendahara.');
+       }
 
-        // Jika lolos kedua pengecekan, silakan masuk
-        return view('user.pinjaman_create');
+       return view('user.pinjaman_create');
     }
-    // -----------------------------
 
     public function store(Request $request)
     {
+       // 1. Validasi Input
         $request->validate([
-            'jumlah_pengajuan' => 'required|numeric|min:500000|max:10000000',
-            'durasi_bulan'     => 'required|numeric|min:1|max:36',
-            'alasan'           => 'required|string|max:36',
+            'jumlah'            => 'required|numeric|min:500000',
+            'durasi_bulan'      => 'required|numeric',
+            'alasan'            => 'required|string',
+            'dokumen_pendukung' => 'required|mimes:pdf|max:5120', 
         ]);
-// 2. LOGIKA PERHITUNGAN BUNGA (1% Flat per Bulan)
-        $pokok = $request->jumlah_pengajuan;
-        $bungaPersen = 0.01; // 1%
-        $durasi = $request->durasi_bulan;
 
-<<<<<<< HEAD
-        // Rumus: Bunga = Pokok x 1% x Durasi
-        $totalBunga = $pokok * $bungaPersen * $durasi;
-        
-        // Total Hutang = Pokok + Total Bunga
-        $totalTagihan = $pokok + $totalBunga;
+        // 2. Proses Upload File PDF
+        $pathDokumen = null;
+        if ($request->hasFile('dokumen_pendukung')) {
+            $pathDokumen = $request->file('dokumen_pendukung')->store('dokumen_pinjaman', 'public');
+        }
 
-        // 3. Simpan ke database
-=======
->>>>>>> f9f0d31270e3996656ab6ff8ff9701a6f7ee9900
+        // 3. Simpan ke Database
         Pinjaman::create([
             'user_id'           => Auth::id(),
-            'jumlah_pengajuan'  => $pokok,
-            'durasi_bulan'      => $durasi,
+            'jumlah_pengajuan'  => $request->jumlah, 
+            'durasi_bulan'      => $request->durasi_bulan,
             'alasan'            => $request->alasan,
+            'dokumen_pendukung' => $pathDokumen,
             'status'            => 'pending',
-            
-            // PERBAIKAN: Masukkan hasil hitungan ke sini
-            'sisa_tagihan'      => $totalTagihan, 
-            
-            'tanggal_pengajuan' => now(),
+            'tanggal_pengajuan' => now(),            
+            'sisa_tagihan'      => $request->jumlah, 
         ]);
 
-        return redirect()->route('pinjaman.index')->with('success', 'Pengajuan berhasil! Total tagihan Anda (termasuk bunga 1%) adalah Rp ' . number_format($totalTagihan, 0, ',', '.'));
+        return redirect()->route('pinjaman.index')->with('success', 'Pengajuan berhasil dikirim!');
     }
 
     public function downloadBukti($id)
@@ -124,5 +110,17 @@ class PinjamanController extends Controller
         } catch (\Exception $e) {
             abort(404, 'Data tidak ditemukan atau QR Code tidak valid.');
         }
+    }
+
+    // === INI FUNGSI YANG TADI EROR (SEKARANG SUDAH ADA) ===
+    public function riwayatAngsuran($id)
+    {
+        // Ambil data pinjaman beserta cicilannya
+        $pinjaman = Pinjaman::with(['cicilans' => function($query) {
+            $query->orderBy('angsuran_ke', 'asc'); // Urutkan dari bulan 1, 2, 3...
+        }])->where('user_id', Auth::id())->findOrFail($id);
+
+        // Pastikan nama file view ini sesuai dengan yang kamu buat di folder resources/views
+        return view('user.pinjaman.riwayat_angsuran', compact('pinjaman'));
     }
 }

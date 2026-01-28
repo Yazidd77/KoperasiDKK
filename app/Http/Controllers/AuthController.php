@@ -27,19 +27,7 @@ class AuthController extends Controller
 
             $user = Auth::user();
 
-<<<<<<< HEAD
-            // --- PERBAIKAN: HAPUS 'intended()' ---
-            // Kita paksa redirect langsung ke rute tujuannya (Redirect Mutlak)
-            
-            if ($role === 'admin') {
-                return redirect()->route('admin.dashboard');
-            } 
-            elseif ($role === 'verifikator') {
-                return redirect()->route('verifikator.dashboard');
-            }
-
-            // Default untuk Anggota
-=======
+            // 1. CEK STATUS AKTIF/TIDAK
             if ($user->status === 'inactive') {
                 Auth::logout();
                 $request->session()->invalidate();
@@ -50,19 +38,24 @@ class AuthController extends Controller
                 ])->onlyInput('email');
             }
 
+            // 2. CEK ROLE ADMIN (Prioritas Tinggi)
             if ($user->role === 'admin') {
                 return redirect()->route('admin.dashboard');
             }
 
-            if ($user->status_akun === 'new' || !$user->profile) {
-                return redirect()->route('profile.setup');
-            }
-            
+            // 3. CEK ROLE VERIFIKATOR (Prioritas Tinggi)
             if ($user->role === 'verifikator') {
                 return redirect()->route('verifikator.dashboard');
             }
 
->>>>>>> f9f0d31270e3996656ab6ff8ff9701a6f7ee9900
+            // 4. CEK SETUP PROFILE (Khusus Anggota/User)
+            // Kode ini ditaruh SETELAH admin/verifikator agar admin tidak dipaksa isi profil
+            if ($user->status_akun === 'new' || !$user->profile) {
+                return redirect()->route('profile.setup');
+            }
+            
+            // 5. DEFAULT (ANGGOTA / USER)
+            // Jika role = 'anggota' ATAU role = 'user', akan masuk kesini.
             return redirect()->route('dashboard');
         }
 
@@ -73,6 +66,7 @@ class AuthController extends Controller
 
     public function showActivationForm($token): RedirectResponse
     {
+        // Logout dulu jika ada sesi nyangkut
         if (Auth::check()) {
             Auth::logout();
             request()->session()->invalidate();

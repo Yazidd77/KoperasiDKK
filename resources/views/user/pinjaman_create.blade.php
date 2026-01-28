@@ -1,6 +1,7 @@
 <x-app-layout title="Ajukan Pinjaman">
 
     <div class="w-full max-w-4xl mx-auto">
+        {{-- Header & Tombol Kembali --}}
         <div class="mb-6 flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-gray-900">Formulir Pengajuan</h1>
@@ -12,8 +13,10 @@
             </a>
         </div>
 
+        {{-- Card Form --}}
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
             
+            {{-- Card Header --}}
             <div class="bg-red-700 px-6 py-4 border-b border-red-800 flex items-center gap-3">
                 <div class="h-10 w-10 bg-white/10 rounded-lg flex items-center justify-center text-white">
                     <i class="ph-bold ph-hand-coins text-xl"></i>
@@ -23,29 +26,32 @@
                 </div>
             </div>
             
-            <form id="formPinjaman" action="{{ route('pinjaman.store') }}" method="POST" class="p-6 md:p-8 space-y-8">
+            {{-- Form Start --}}
+            {{-- PERUBAHAN 1: Tambah enctype="multipart/form-data" --}}
+            <form id="formPinjaman" action="{{ route('pinjaman.store') }}" method="POST" enctype="multipart/form-data" class="p-6 md:p-8 space-y-8">
                 @csrf
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div class="space-y-6">
                         
+                        {{-- INPUT 1: JUMLAH PINJAMAN --}}
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Jumlah Pinjaman</label>
                             <div class="relative">
                                 <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold pointer-events-none">Rp</span>
                                 
-                                <input type="text" id="rupiah" required
+                                <input type="text" name="jumlah" id="rupiah" required
                                     placeholder="Contoh: 5.000.000"
                                     class="w-full rounded-xl border-gray-300 py-3 pl-12 pr-4 text-gray-900 font-medium shadow-sm focus:border-red-600 focus:ring-red-600 placeholder:text-gray-400 transition-all">
-                                
-                                <input type="hidden" name="jumlah_pengajuan" id="jumlah_asli">
                             </div>
                             <p class="text-xs text-gray-500 mt-1.5 ml-1">Minimal: Rp 500.000 — Maksimal: Rp 10.000.000</p>
-                            @error('jumlah_pengajuan')
+                            
+                            @error('jumlah')
                                 <p class="text-xs text-red-600 mt-1 font-bold">{{ $message }}</p>
                             @enderror
                         </div>
 
+                        {{-- INPUT 2: TENOR --}}
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Jangka Waktu (Tenor)</label>
                             <div class="relative">
@@ -67,6 +73,7 @@
                             @enderror
                         </div>
 
+                        {{-- INPUT 3: ALASAN --}}
                         <div>
                             <label class="block text-sm font-bold text-gray-700 mb-2">Keperluan Pinjaman</label>
                             <textarea name="alasan" rows="3" required placeholder="Contoh: Renovasi rumah..."
@@ -75,9 +82,44 @@
                                 <p class="text-xs text-red-600 mt-1 font-bold">{{ $message }}</p>
                             @enderror
                         </div>
+
+                        {{-- PERUBAHAN 2: INPUT UPLOAD DOKUMEN --}}
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-2">Dokumen Pendukung</label>
+                            
+                            <div class="relative group">
+                                <label for="file-upload" class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-xl cursor-pointer bg-gray-50 hover:bg-red-50 hover:border-red-300 transition-all">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                                        <i class="ph-duotone ph-file-pdf text-3xl text-gray-400 group-hover:text-red-500 mb-2 transition-colors"></i>
+                                        <p class="text-sm text-gray-600 group-hover:text-red-700"><span class="font-bold">Klik upload</span> atau drag file PDF</p>
+                                        <p class="text-[10px] text-gray-400 mt-1">Maks. 5MB</p>
+                                    </div>
+                                    <input id="file-upload" name="dokumen_pendukung" type="file" class="hidden" accept="application/pdf" required />
+                                </label>
+                            </div>
+
+                            {{-- Info Dokumen --}}
+                            <div class="mt-3 bg-blue-50 border border-blue-100 p-3 rounded-lg flex gap-3 items-start">
+                                <i class="ph-fill ph-info text-blue-600 mt-0.5 shrink-0"></i>
+                                <div class="text-xs text-blue-800">
+                                    <strong>Satukan dokumen berikut dalam 1 file PDF:</strong>
+                                    <ul class="list-disc ml-4 mt-1 space-y-0.5 text-blue-700">
+                                        <li>Slip Gaji (3 bulan terakhir)</li>
+                                        <li>Fotokopi KTP & Kartu Pegawai</li>
+                                        <li>Rekening Koran</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            @error('dokumen_pendukung')
+                                <p class="text-xs text-red-600 mt-1 font-bold">{{ $message }}</p>
+                            @enderror
+                        </div>
+
                     </div>
 
-                    <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 h-fit">
+                    {{-- KOLOM KANAN: INFO --}}
+                    <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 h-fit sticky top-6">
                         <h4 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
                             <i class="ph-fill ph-info text-blue-600"></i>
                             Informasi & Ketentuan
@@ -93,12 +135,13 @@
                             </li>
                             <li class="flex gap-3">
                                 <span class="h-6 w-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0">3</span>
-                                <span>Admin berhak menolak pengajuan jika syarat tidak terpenuhi.</span>
+                                <span>Admin berhak menolak pengajuan jika syarat tidak terpenuhi atau dokumen tidak terbaca.</span>
                             </li>
                         </ul>
                     </div>
                 </div>
 
+                {{-- TOMBOL SUBMIT --}}
                 <div class="pt-6 border-t border-gray-100 flex items-center justify-end">
                     <button type="submit" class="w-full sm:w-auto bg-red-700 hover:bg-red-800 text-white font-bold py-3 px-8 rounded-xl shadow-lg shadow-red-700/20 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
                         <i class="ph-bold ph-paper-plane-right"></i>
@@ -110,11 +153,12 @@
         </div>
     </div>
 
+    {{-- SCRIPT: AUTO FORMAT RUPIAH --}}
     <script>
         const inputRupiah = document.getElementById('rupiah');
-        const inputAsli = document.getElementById('jumlah_asli');
         const form = document.getElementById('formPinjaman');
 
+        // 1. Saat mengetik: Tambahkan titik otomatis (Visual User)
         inputRupiah.addEventListener('keyup', function(e) {
             let value = this.value.replace(/[^,\d]/g, '').toString();
             let split = value.split(',');
@@ -129,12 +173,23 @@
 
             rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
             this.value = rupiah;
-            inputAsli.value = value.replace(/\./g, '');
         });
 
+        // 2. Saat Submit: HAPUS TITIK agar dikirim sebagai angka murni
+        // Contoh: User lihat "5.000.000" -> Dikirim ke server "5000000"
         form.addEventListener('submit', function() {
             let cleanValue = inputRupiah.value.replace(/\./g, '');
-            inputAsli.value = cleanValue;
+            inputRupiah.value = cleanValue;
+        });
+
+        // Tambahan: Ubah teks saat file dipilih
+        const fileInput = document.getElementById('file-upload');
+        fileInput.addEventListener('change', function(){
+            const fileName = this.files[0]?.name;
+            const label = this.parentElement.querySelector('p.text-sm');
+            if(fileName){
+                label.innerHTML = `<span class="font-bold text-red-700">File dipilih:</span> ${fileName}`;
+            }
         });
     </script>
 
