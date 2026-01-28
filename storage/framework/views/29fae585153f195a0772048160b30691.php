@@ -1,0 +1,186 @@
+<?php if (isset($component)) { $__componentOriginalcb8170ac00b272413fe5b25f86fc5e3a = $component; } ?>
+<?php if (isset($attributes)) { $__attributesOriginalcb8170ac00b272413fe5b25f86fc5e3a = $attributes; } ?>
+<?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'components.guest-layout','data' => ['title' => 'Login']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>
+<?php $component->withName('guest-layout'); ?>
+<?php if ($component->shouldRender()): ?>
+<?php $__env->startComponent($component->resolveView(), $component->data()); ?>
+<?php if (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag): ?>
+<?php $attributes = $attributes->except(\Illuminate\View\AnonymousComponent::ignoredParameterNames()); ?>
+<?php endif; ?>
+<?php $component->withAttributes(['title' => 'Login']); ?>
+
+    
+    <div class="text-center mb-8">
+        
+        <div class="inline-block p-2 bg-white rounded-2xl shadow-sm border border-gray-100 mb-4">
+            <img
+                src="<?php echo e(asset('images/logo-dinkes.png')); ?>"
+                alt="Logo Dinas Kesehatan"
+                class="h-20 w-20 object-contain hover:scale-105 transition-transform duration-300"
+            >
+        </div>
+
+        <h1 class="text-2xl font-bold text-gray-900 tracking-tight leading-snug">
+            Koperasi Dinas Kesehatan <br>
+            <span class="text-gray-900">Kota Semarang</span>
+        </h1>
+    </div>
+
+    
+    <div class="relative flex py-2 items-center mb-6">
+        <div class="flex-grow border-t border-gray-300"></div>
+        <span class="flex-shrink-0 mx-4 text-gray-500 text-xs font-bold uppercase tracking-widest">
+            Silakan Masuk
+        </span>
+        <div class="flex-grow border-t border-gray-300"></div>
+    </div>
+
+    
+    <?php if($errors->any()): ?>
+        <div class="mb-6 rounded-xl bg-red-50 p-4 border border-red-200 flex items-start gap-3 animate-pulse" role="alert">
+            <i class="ph-fill ph-warning-circle text-red-600 text-xl mt-0.5"></i>
+            <div>
+                <p class="text-sm text-red-800 font-bold">Gagal Masuk</p>
+                <ul class="text-xs text-red-700 mt-1 list-disc list-inside">
+                    <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <li><?php echo e($error); ?></li>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </ul>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    
+    <form class="space-y-6" action="<?php echo e(route('login.post')); ?>" method="POST" novalidate>
+        <?php echo csrf_field(); ?>
+
+        
+        <div>
+            <div class="relative group">
+                
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="ph ph-envelope-simple text-gray-500 text-xl group-focus-within:text-red-700 transition-colors"></i>
+                </div>
+
+                
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    required
+                    value="<?php echo e(old('email')); ?>"
+                    placeholder="Email Dinas"
+                    class="block w-full rounded-xl border-gray-300 py-3.5 pl-12 pr-4 text-gray-900 placeholder:text-gray-400 
+                           shadow-sm focus:border-red-600 focus:ring-red-600 sm:text-sm transition-all font-medium"
+                >
+            </div>
+            <?php $__errorArgs = ['email'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                <p class="mt-2 text-xs text-red-600 font-semibold ml-1"><?php echo e($message); ?></p>
+            <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+        </div>
+
+        
+        <div>
+            <div class="relative group">
+                
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="ph ph-lock-key text-gray-500 text-xl group-focus-within:text-red-700 transition-colors"></i>
+                </div>
+
+                
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    placeholder="Kata Sandi"
+                    class="block w-full rounded-xl border-gray-300 py-3.5 pl-12 pr-12 text-gray-900 placeholder:text-gray-400 
+                           shadow-sm focus:border-red-600 focus:ring-red-600 sm:text-sm transition-all font-medium"
+                >
+
+                
+                <button
+                    type="button"
+                    onclick="togglePassword()"
+                    class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none"
+                    title="Lihat Password"
+                >
+                    <i id="pwIcon" class="ph ph-eye text-xl"></i>
+                </button>
+            </div>
+            <?php $__errorArgs = ['password'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                <p class="mt-2 text-xs text-red-600 font-semibold ml-1"><?php echo e($message); ?></p>
+            <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+        </div>
+
+        
+        <button
+            type="submit"
+            class="w-full flex justify-center items-center gap-2 py-3.5 px-4 rounded-xl shadow-md 
+                   text-sm font-bold text-white bg-red-700 hover:bg-red-800 
+                   focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-600 
+                   transition-transform active:scale-[0.98]"
+        >
+            MASUK APLIKASI
+            <i class="ph-bold ph-arrow-right"></i>
+        </button>
+
+        
+        <div class="text-center">
+            <a href="#" class="text-sm font-bold text-red-700 hover:text-red-800 hover:underline transition-colors">
+                Lupa Sandi?
+            </a>
+        </div>
+
+    </form>
+
+    
+    <div class="pt-6 text-center border-t border-gray-300 mt-8">
+        <p class="text-xs text-gray-400 leading-relaxed">
+            Kendala akses akun? Hubungi <span class="font-bold text-gray-700">Administrator IT</span>.
+        </p>
+    </div>
+
+    
+    <script>
+        function togglePassword() {
+            const pw = document.getElementById('password');
+            const ic = document.getElementById('pwIcon');
+            if (pw.type === 'password') {
+                pw.type = 'text';
+                ic.classList.replace('ph-eye', 'ph-eye-slash');
+                ic.classList.add('text-red-700');
+            } else {
+                pw.type = 'password';
+                ic.classList.replace('ph-eye-slash', 'ph-eye');
+                ic.classList.remove('text-red-700');
+            }
+        }
+    </script>
+
+ <?php echo $__env->renderComponent(); ?>
+<?php endif; ?>
+<?php if (isset($__attributesOriginalcb8170ac00b272413fe5b25f86fc5e3a)): ?>
+<?php $attributes = $__attributesOriginalcb8170ac00b272413fe5b25f86fc5e3a; ?>
+<?php unset($__attributesOriginalcb8170ac00b272413fe5b25f86fc5e3a); ?>
+<?php endif; ?>
+<?php if (isset($__componentOriginalcb8170ac00b272413fe5b25f86fc5e3a)): ?>
+<?php $component = $__componentOriginalcb8170ac00b272413fe5b25f86fc5e3a; ?>
+<?php unset($__componentOriginalcb8170ac00b272413fe5b25f86fc5e3a); ?>
+<?php endif; ?><?php /**PATH C:\PKL\KoperasiDinkes\Koperasi-Dinkes\resources\views/auth/login.blade.php ENDPATH**/ ?>

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Simpanan; 
+use App\Models\Pinjaman; // <--- INI YANG TADI KURANG (Wajib Ada)
 
 class DashboardController extends Controller
 {
@@ -11,15 +13,20 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
+        // 1. Cek Role: Jika Verifikator, lempar ke dashboard verifikator
+        if ($user->role === 'verifikator') {
+            return redirect()->route('verifikator.dashboard');
+        }
+
+        // 2. Hitung Total Simpanan
         $totalSimpanan = $user->simpanan()->sum('jumlah');
 
-        $sisaPinjaman = 0;
+        // 3. Hitung Sisa Pinjaman (HANYA YANG DISETUJUI / APPROVED)
+        $sisaPinjaman = Pinjaman::where('user_id', Auth::id())
+                                ->where('status', 'approved') // <--- Filter biar yang ditolak gak ikut kehitung
+                                ->sum('sisa_tagihan');
 
-        $riwayatTransaksi = $user->simpanan()
-            ->latest('tanggal_bayar')
-            ->take(5)
-            ->get();
-
-        return view('dashboard', compact('totalSimpanan', 'sisaPinjaman', 'riwayatTransaksi'));
+        // 4. Kirim data ke View
+        return view('dashboard', compact('user', 'totalSimpanan', 'sisaPinjaman'));
     }
 }
